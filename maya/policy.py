@@ -1,4 +1,4 @@
-from maya.schemas import ContextPlan
+from maya.schemas import CallerContext, ContextPlan
 
 READ_TOOLS = frozenset({
     "list_policies", "get_policy", "search_knowledge_base", "search_hr_documents",
@@ -35,3 +35,22 @@ def select_tools(plan: ContextPlan) -> frozenset[str]:
     if not plan.needs_operational_reads:
         return frozenset() # recall turns get no tools
     return LOADOUTS[plan.current_intent]
+
+class AccessDenied(Exception):
+    """The caller may not see this employee's documents."""
+
+def authorize(caller: CallerContext, subject_employee_id: str | None) -> None:
+    if subject_employee_id is None:
+        return                          # not about a specific person
+    if caller.user_group == "UG_HR":
+        return
+    if caller.employee_id == subject_employee_id:
+        return                          # their own documents
+    raise AccessDenied("You don't have access to that employee's documents.")
+
+def access_filter(caller: CallerContext) -> tuple[str, dict]:
+    sql = (
+        "(%(caller_group)s = ANY(audience)"
+        " OR %(caller_id)s = ANY(subject_employee_ids))"
+    )
+    return sql, {"caller_group": caller.user_group, "caller_id": caller.employee_id}

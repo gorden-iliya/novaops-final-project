@@ -108,6 +108,24 @@ Stage 3's main failures:
 3. **Distill:** after 12 new messages or about 2,500 tokens, history is condensed into
    structured memory, so the planner no longer rereads everything.
 
+## Homework milestones
+
+1. **Baseline:** Measure how the Lesson 10 agent handles the Maya conversation and set up
+   the `maya/` structure, so there is something to compare the new agent against.
+2. **Safe retrieval:** Search the NovaOps documents through OpenSearch with permissions
+   applied before the search, so answers rest on cited evidence and nobody sees documents
+   they shouldn't.
+3. **Maya graph:** Connect planning, retrieval, read-only tools and memory into one
+   workflow that returns a structured checklist, so every proposed or blocked item is
+   backed by evidence, not guesses.
+4. **Webex handoff:** Send exactly one typed access request to a separate workflow, so
+   Maya never grants access herself and a replay never creates a duplicate.
+5. **Full replay:** Run all 12 turns in one conversation with automatic checks, plus an
+   unauthorized caller, to prove the whole agent works and is safe.
+
+**In short:** measure -> find evidence safely -> build the agent -> hand off the risky
+action -> prove it works.
+
 ## Webex logic for Maya (Milestone 4)
 
 Maya never grants or files Webex access. She sends one typed request to a separate
