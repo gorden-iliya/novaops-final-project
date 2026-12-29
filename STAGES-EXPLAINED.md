@@ -445,6 +445,255 @@ git commit -m "Milestone 1: baseline and maya scaffold"
 
 Check the `git status` output before committing: `.env` must not be listed.
 
+## Milestone 2: safe retrieval with Postgres
+
+The homework README asks for **OpenSearch**. This plan uses Postgres with pgvector instead,
+so confirm that with the instructor. The rest of Maya only knows the `EvidenceRetriever`
+interface, so an OpenSearch version could be added later without changing the graph.
+
+| Step | What it does | Files |
+|---|---|---|
+| 1. Access rule | Decides who may see what | `maya/policy.py` |
+| 2. Metadata | Splits documents into labelled chunks | `maya/documents.py` |
+| 3. Storage | Saves the chunks and embeddings in Postgres | `db/init.sql`, `maya/database.py`, `maya/ingest.py` |
+| 4. Retriever | Filtered search, then rerank, with citations | `maya/retrieval.py` |
+| 5. Refined search | One more search if required evidence is missing | with the graph |
+
+### Step 1: access rule
+
+- `authorize` stops a forbidden request before any search.
+- `access_filter` returns a SQL condition: the document is for my group, or it is about me.
+  The outer brackets matter, because SQL evaluates `AND` before `OR`.
+
+### Step 2: document metadata
+
+- Documents are split at `## ` headings, giving 154 chunks.
+- Policies, IT articles and memos are open to all groups. Employment documents are HR-only,
+  plus the employee they are about.
+- An employment document without a label causes an error, so it can't be exposed by accident.
+- Contracts are not included yet, because the full NovaOps dataset is still missing.
+
+### Step 3: store the chunks in Postgres
+
+Maya gets her own database on port 5434, separate from the older containers on 5433.
+
+**`docker-compose.yml`**
+
+```yaml
+services:
+  maya-db:
+    image: pgvector/pgvector:0.8.0-pg17
+    environment:
+      POSTGRES_USER: maya
+      POSTGRES_PASSWORD: maya
+      POSTGRES_DB: maya
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - maya-data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U maya -d maya"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  maya-data:
+```
+
+**`db/init.sql`**
+
+```sql
+-- Runs once, when the database volume is first created.
+CREATE EXTENSION IF NOT EXISTS vector;
+
+CREATE TABLE IF NOT EXISTS maya_chunks (
+    chunk_id             TEXT PRIMARY KEY,
+    source_path          TEXT NOT NULL,
+    collection           TEXT NOT NULL,
+    section              TEXT NOT NULL,
+    text                 TEXT NOT NULL,
+    sensitivity          TEXT NOT NULL,
+    audience             TEXT[] NOT NULL,
+    subject_employee_ids TEXT[] NOT NULL,
+    updated_on           DATE,
+    embedding            VECTOR(1024) NOT NULL
+);
+
+-- No HNSW index on purpose: it filters after searching, so it could miss allowed
+-- chunks. An exact search is fast enough for a few hundred rows.
+```
+
+**`maya/database.py`**
+
+```python
+import json
+import os
+
+import boto3
+import psycopg2
+from dotenv import find_dotenv, load_dotenv
+
+load_dotenv(find_dotenv(usecwd=True))
+
+REGION = os.environ.get("AWS_REGION", "us-east-1")
+EMBED_MODEL_ID = os.environ.get("BEDROCK_EMBEDDING_MODEL_ID", "amazon.titan-embed-text-v2:0")
+EMBED_DIM = 1024
+
+
+def connect():
+    url = os.environ.get("MAYA_DATABASE_URL")
+    if not url:
+        raise RuntimeError("Set MAYA_DATABASE_URL in .env")
+    return psycopg2.connect(url, connect_timeout=5)
+
+
+def embed_text(text: str) -> list[float]:
+    # Documents and questions must use the same model, or scores mean nothing.
+    bedrock = boto3.client("bedrock-runtime", region_name=REGION)
+    response = bedrock.invoke_model(
+        modelId=EMBED_MODEL_ID,
+        body=json.dumps({"inputText": text, "dimensions": EMBED_DIM, "normalize": True}),
+    )
+    return json.loads(response["body"].read())["embedding"]
+
+
+def to_pgvector(vector: list[float]) -> str:
+    return json.dumps(vector)  # pgvector reads text like "[0.1, 0.2]"
+```
+
+**`maya/ingest.py`**
+
+```python
+"""Load every document chunk into Postgres. Run: python -m maya.ingest"""
+
+from contextlib import closing
+
+from maya.database import connect, embed_text, to_pgvector
+from maya.documents import load_chunks
+
+INSERT = """
+    INSERT INTO maya_chunks (
+        chunk_id, source_path, collection, section, text, sensitivity,
+        audience, subject_employee_ids, updated_on, embedding
+    ) VALUES (
+        %(chunk_id)s, %(source_path)s, %(collection)s, %(section)s, %(text)s,
+        %(sensitivity)s, %(audience)s, %(subject_employee_ids)s, %(updated_on)s,
+        %(embedding)s::vector
+    )
+"""
+
+
+def ingest(embed=embed_text) -> int:
+    chunks = load_chunks()
+    if not chunks:
+        raise RuntimeError("No documents found. Check NOVAOPS_DATA_DIR.")
+
+    with closing(connect()) as conn:
+        rows = []
+        for number, chunk in enumerate(chunks, start=1):
+            rows.append({**chunk.model_dump(), "embedding": to_pgvector(embed(chunk.text))})
+            print(f"embedded {number}/{len(chunks)}: {chunk.chunk_id}")
+
+        # One transaction: if anything fails, the old rows stay in place.
+        with conn, conn.cursor() as cur:
+            cur.execute("DELETE FROM maya_chunks")
+            cur.executemany(INSERT, rows)
+    return len(rows)
+
+
+if __name__ == "__main__":
+    print(f"maya_chunks now holds {ingest()} chunks.")
+```
+
+**Settings.** Add this line to `.env`:
+
+```text
+MAYA_DATABASE_URL=postgresql://maya:maya@localhost:5434/maya
+```
+
+Add `psycopg2-binary` on its own line in `requirements.txt`.
+
+**Run it**, one command at a time, with Docker Desktop running and `.venv` active:
+
+```powershell
+pip install -r requirements.txt
+docker compose up -d --wait
+```
+
+Check the table before the paid step. It should have 10 columns, including `section` and
+`embedding | vector(1024)`:
+
+```powershell
+docker compose exec maya-db psql -U maya -d maya -c "\d maya_chunks"
+```
+
+Then load the chunks. This makes 154 small paid embedding calls to Bedrock:
+
+```powershell
+python -m maya.ingest
+```
+
+It should end with `maya_chunks now holds 154 chunks`. Running it again replaces the old
+rows and pays for the embeddings again.
+
+**If the table is wrong:** `init.sql` runs only when the database is first created, so
+editing it later has no effect. Fix the file, then start again with an empty database:
+
+```powershell
+docker compose down -v
+docker compose up -d --wait
+```
+
+`-v` deletes this project's stored data only. The ingest can rebuild it.
+
+**Check the data.** Expect `it_kb` 75, `policy` 62, `employment` 13 and `memo` 4:
+
+```powershell
+docker compose exec maya-db psql -U maya -d maya -c "SELECT collection, count(*) FROM maya_chunks GROUP BY collection;"
+```
+
+**What the access filter returns**, tested on a temporary database with fake embeddings:
+
+| Caller | Chunks they can see | About Maya |
+|---|---:|---:|
+| Sara (HR) | 154 | 3 |
+| Daniel (regular) | 141 | 0 |
+| Maya herself | 144 | 3 |
+
+### What the table check command does
+
+```powershell
+docker compose exec maya-db psql -U maya -d maya -c "\d maya_chunks"
+```
+
+It goes inside the database container and asks Postgres to describe the `maya_chunks`
+table. It only reads, so it changes nothing and costs nothing.
+
+| Part | Meaning |
+|---|---|
+| `docker compose exec` | Run a command inside a container that is already running |
+| `maya-db` | The service name from `docker-compose.yml` |
+| `psql` | The Postgres command-line tool, included in the container |
+| `-U maya` | Log in as user `maya` (`POSTGRES_USER`) |
+| `-d maya` | Use the database `maya` (`POSTGRES_DB`) |
+| `-c "..."` | Run this one command, then exit |
+| `\d maya_chunks` | Describe the table: columns, types and indexes |
+
+`\d` is a `psql` shortcut, not SQL, so it doesn't work in Python code. If the output opens
+in a scrolling view, press `q` to exit.
+
+| Message | What to do |
+|---|---|
+| `service "maya-db" is not running` | Run `docker compose up -d --wait` first |
+| `Did not find any relation named "maya_chunks"` | Fix `init.sql`, then recreate the database with `down -v` and `up` as shown above |
+
+Other commands to use inside the quotes:
+
+- `\dt` lists all the tables.
+- `SELECT count(*) FROM maya_chunks;` counts the chunks: 0 before the ingest, 154 after.
+
 ## How the test finds `sessions.json`
 
 `tests/test_maya_tool_matrix.py` contains this line:
