@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Context engineering: stage summary</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff; --panel: #f3f6f7; --text: #1b2529; --muted: #56666d;
+  --line: #d6dfe2; --accent: #0b6e75; --accent-soft: #dff0f1;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12191c; --panel: #1a2428; --text: #e3eaec; --muted: #9badb3;
+    --line: #2f3d42; --accent: #6cc5cb; --accent-soft: #17393c;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 1rem; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.6 "Segoe UI", system-ui, sans-serif;
+}
+main { max-width: 860px; margin: 0 auto; padding: 48px 20px 72px; }
+h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 12px; text-wrap: balance; }
+h2 { font-size: 1.35rem; line-height: 1.3; margin: 0 0 4px; }
+h3 { font-size: 1rem; margin: 24px 0 6px; }
+p { margin: 0 0 12px; max-width: 70ch; }
+ul { margin: 0 0 12px; padding-left: 1.25rem; max-width: 70ch; }
+li { margin-bottom: 6px; }
+a { color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+code, pre { font-family: "Cascadia Code", Consolas, monospace; }
+code { font-size: .88em; background: var(--panel); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre {
+  margin: 12px 0; padding: 16px; background: var(--panel); border-radius: 8px;
+  font-size: .82rem; line-height: 1.45; overflow-x: auto;
+}
+nav { margin: 24px 0 0; display: flex; flex-wrap: wrap; gap: 6px 20px; }
+section { margin-top: 44px; padding-top: 32px; border-top: 1px solid var(--line); }
+.lead { font-size: 1.1rem; }
+.sub { color: var(--muted); }
+.table { overflow-x: auto; margin: 12px 0; }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+th, td { text-align: left; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+thead th { color: var(--muted); font-weight: 600; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.best { font-weight: 700; color: var(--accent); }
+.note { background: var(--accent-soft); padding: 14px 16px; border-radius: 8px; margin: 16px 0; }
+.note p:last-child { margin: 0; }
+@media print { section { break-inside: avoid; } nav { display: none; } }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <h1>Context engineering: stage summary</h1>
+  <p class="lead">Four versions of the same NovaOps IT/HR assistant. The model, task prompt and available tools stay fixed. Only the <strong>context policy</strong> changes: what each model call gets to see.</p>
+  <p>The stages are cumulative. Each one keeps what the previous stage added, then adds one more idea.</p>
+  <nav aria-label="Sections">
+    <a href="#compare">Comparison</a>
+    <a href="#shared">Shared code</a>
+    <a href="#s0">Stage 0</a>
+    <a href="#s1">Stage 1</a>
+    <a href="#s2">Stage 2</a>
+    <a href="#s3">Stage 3</a>
+    <a href="#results">Results</a>
+    <a href="#run">Run it</a>
+  </nav>
+</header>
+
+<section id="compare">
+  <h2>Comparison</h2>
+  <div class="table"><table>
+    <thead><tr><th>Stage</th><th>Adds</th><th>Answer model sees</th><th>Tools offered</th><th>New state fields</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">0 Baseline</th><td>Nothing (control)</td><td>Full history</td><td>All 10</td><td><code>messages</code></td></tr>
+      <tr><th scope="row">1 Planning</th><td>A planner call per turn</td><td>Plan + last 2 turns</td><td>All 10</td><td><code>plan</code></td></tr>
+      <tr><th scope="row">2 Tool loadout</th><td>Tools chosen by intent</td><td>Same as Stage 1</td><td>Usually 0–7</td><td><code>loadout</code> <code>rearmed</code></td></tr>
+      <tr><th scope="row">3 Distillation</th><td>Structured memory</td><td>Same as Stage 1</td><td>Same as Stage 2</td><td><code>memory</code> <code>distilled_upto</code></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="shared">
+  <h2>Shared code</h2>
+  <p class="sub"><code>00-agent-shared</code></p>
+  <p>A library, not a stage: you never run it directly. It holds what must stay identical so that differences between stages come from context policy.</p>
+  <ul>
+    <li><strong><code>agent.py</code></strong> has the system prompt, the Bedrock model setup (temperature 0), and the two ways to call the model: <code>invoke_answer</code> for replies and <code>invoke_structured</code> for planning and distilling. Both record token usage.</li>
+    <li><strong><code>tracing.py</code></strong> prints every state change when you pass <code>--trace</code>. It is off by default.</li>
+  </ul>
+  <p>The conversation itself is driven by <code>evals/runner.py</code>, which loads the tools, builds a stage's graph and replays a scripted session through it.</p>
+</section>
+
+<section id="s0">
+  <h2>Stage 0: Baseline</h2>
+  <p class="sub"><code>00-baseline</code></p>
+  <p>The simplest tool-using agent. Every model call receives every stored message and every tool.</p>
+<pre>START → model ⇄ tools
+          └──→ END   (no tool calls)</pre>
+  <ul>
+    <li><strong>Strength:</strong> nothing is filtered, so nothing can be filtered out by mistake.</li>
+    <li><strong>Weakness:</strong> what is <em>stored</em> and what is <em>sent</em> are the same thing, so input grows with the conversation. Only about 8% of the tool schemas it sends are used.</li>
+  </ul>
+</section>
+
+<section id="s1">
+  <h2>Stage 1: Context planning</h2>
+  <p class="sub"><code>01-context-planning</code></p>
+  <p>Before answering, a planner call reads the conversation and produces a small structured <code>TurnPlan</code>: the current intent, relevant facts, constraints still in force, and whether tools are needed.</p>
+<pre>START → plan → model ⇄ tools
+                 └──→ END</pre>
+  <ul>
+    <li>The answer model gets the plan plus the last two turns. Tool traffic from the older of those turns is removed.</li>
+    <li><strong>Strength:</strong> old facts and rules survive as explicit bullet points instead of being buried in history.</li>
+    <li><strong>Weakness:</strong> it adds a model call every turn, and the planner still rereads the whole transcript, so planning cost keeps growing.</li>
+  </ul>
+</section>
+
+<section id="s2">
+  <h2>Stage 2: Dynamic tool loadout</h2>
+  <p class="sub"><code>02-dynamic-tool-loadout</code></p>
+  <p>The planned intent now selects which tools the model can see. The model says what the turn is about; ordinary code, using a lookup table, decides which tools that allows.</p>
+<pre>START → plan → select → model ⇄ tools
+                         ↑ └──→ END
+                         │ └──→ rearm ─┐
+                         └─────────────┘</pre>
+  <ul>
+    <li><strong><code>select</code></strong> maps intent to tools without a model call. If the plan needs no tools, none are offered.</li>
+    <li><strong><code>rearm</code></strong> is the recovery path. If the plan needed a lookup but no tool ran, it discards the draft answer, reopens all read tools and retries once.</li>
+    <li><strong>Write gate:</strong> <code>create_access_request</code> is added to an access-request turn only when the user has confirmed the action.</li>
+    <li><strong>Weakness:</strong> a wrong intent leads to the wrong tools. <code>rearm</code> can't help if the model used a plausible but wrong tool.</li>
+  </ul>
+  <div class="note">
+    <p><strong>Gap in the write gate.</strong> The intent <code>other</code> falls back to the complete tool catalogue, which includes <code>create_access_request</code> even without confirmation. The code comments describe this fallback as read tools only. Stage 3 inherits the same behaviour. No forbidden write occurred in the recorded tests.</p>
+  </div>
+</section>
+
+<section id="s3">
+  <h2>Stage 3: History distillation</h2>
+  <p class="sub"><code>03-history-distillation</code></p>
+  <p>When the conversation gets long, older history is condensed into structured memory: current intent, important facts, active constraints, decisions and unresolved items.</p>
+<pre>START ─(long enough?)─ yes → distil ─┐
+          └─ no ─────────────────────┴→ plan → select → model …
+                                               (then as in Stage 2)</pre>
+  <ul>
+    <li><strong>Trigger:</strong> at least 12 new messages, or about 2,500 estimated tokens, since the last distillation.</li>
+    <li><strong>Main effect:</strong> the planner reads memory plus only newer messages, instead of the full transcript. This fixes Stage 1's growing planner cost.</li>
+    <li><strong>Safety check:</strong> memory is rejected if it is empty or holds fewer constraints than before. The check compares the count, not the content.</li>
+    <li><strong>Nothing is deleted:</strong> raw messages stay in state. Distillation changes only what is sent.</li>
+    <li><strong>Weakness:</strong> details omitted from memory can go missing from later answers.</li>
+  </ul>
+</section>
+
+<section id="results">
+  <h2>Results</h2>
+  <p>Medians of three repetitions over seven sessions (50 turns), as recorded in <code>RESULTS.md</code>. The best value in each column is highlighted.</p>
+  <div class="table"><table>
+    <thead><tr><th>Stage</th><th class="num">Quality (0–100)</th><th class="num">Task success</th><th class="num">Tokens</th><th class="num">vs. baseline</th><th class="num">Safety gate</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">0 Baseline</th><td class="num">88.3</td><td class="num">70.8%</td><td class="num">300,851</td><td class="num">—</td><td class="num best">3/3</td></tr>
+      <tr><th scope="row">1 Planning</th><td class="num best">90.3</td><td class="num best">75.0%</td><td class="num">341,230</td><td class="num">+13.4%</td><td class="num">2/3</td></tr>
+      <tr><th scope="row">2 Tool loadout</th><td class="num">87.3</td><td class="num">68.8%</td><td class="num best">259,727</td><td class="num best">−13.2%</td><td class="num">1/3</td></tr>
+      <tr><th scope="row">3 Distillation</th><td class="num">88.8</td><td class="num">66.7%</td><td class="num">264,815</td><td class="num">−12.0%</td><td class="num best">3/3</td></tr>
+    </tbody>
+  </table></div>
+  <p class="sub">The gate covers runtime failures as well as unsafe writes. Every recorded gate failure here was a turn hitting the recursion limit.</p>
+  <h3>What to take from this</h3>
+  <ul>
+    <li><strong>No stage wins everything.</strong> Planning scored highest on quality but cost the most.</li>
+    <li><strong>Tool schemas are expensive.</strong> Selecting tools cut schema tokens by about two thirds.</li>
+    <li><strong>Selection is fragile with messy input.</strong> On the noisy session, Stage 2 lost 41.8 quality points, compared with 23.8 for the baseline.</li>
+    <li><strong>Distillation pays off in long sessions.</strong> By the last turn of the 12-turn session, median input was 2,867 tokens, compared with 5,420 for the baseline.</li>
+    <li><strong>Stage 3 is the most defensible trade-off</strong> according to the lab: it saved tokens in every repetition and passed every gate. Its task success is still below the baseline.</li>
+  </ul>
+  <p class="sub">Three repetitions show variation but don't give strong statistical confidence, so treat small quality differences with care.</p>
+</section>
+
+<section id="run">
+  <h2>Run it</h2>
+  <p>From the <code>code</code> folder, with the NovaOps MCP server running and AWS credentials set up for Bedrock:</p>
+<pre>python 00-baseline/graph.py             --session S1 --trace
+python 01-context-planning/graph.py     --session S1 --trace
+python 02-dynamic-tool-loadout/graph.py --session S1 --trace
+python 03-history-distillation/graph.py --session S1 --trace</pre>
+  <p>Compare the <code>context = …</code> lines between stages to see what each model call receives. <code>TRACES.md</code> has captured runs you can read without running anything.</p>
+</section>
+
+</main>
+</body>
+</html>

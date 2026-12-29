@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Context engineering study guide</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff; --panel: #f3f6f7; --text: #1b2529; --muted: #56666d;
+  --line: #d6dfe2; --accent: #0b6e75; --accent-soft: #dff0f1;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12191c; --panel: #1a2428; --text: #e3eaec; --muted: #9badb3;
+    --line: #2f3d42; --accent: #6cc5cb; --accent-soft: #17393c;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 1rem; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.6 "Segoe UI", system-ui, sans-serif;
+}
+main { max-width: 860px; margin: 0 auto; padding: 48px 20px 72px; }
+h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 12px; text-wrap: balance; }
+h2 { font-size: 1.35rem; line-height: 1.3; margin: 0 0 4px; }
+h3 { font-size: 1rem; margin: 24px 0 6px; }
+p { margin: 0 0 12px; max-width: 70ch; }
+ul { margin: 0 0 12px; padding-left: 1.25rem; max-width: 70ch; }
+li { margin-bottom: 6px; }
+a { color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+code, pre { font-family: "Cascadia Code", Consolas, monospace; }
+code { font-size: .88em; background: var(--panel); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre {
+  margin: 12px 0; padding: 16px; background: var(--panel); border-radius: 8px;
+  font-size: .82rem; line-height: 1.45; overflow-x: auto;
+}
+nav { margin: 24px 0 0; display: flex; flex-wrap: wrap; gap: 6px 20px; }
+section { margin-top: 44px; padding-top: 32px; border-top: 1px solid var(--line); }
+.lead { font-size: 1.1rem; }
+.sub { color: var(--muted); }
+.table { overflow-x: auto; margin: 12px 0; }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+th, td { text-align: left; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+thead th { color: var(--muted); font-weight: 600; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.best { font-weight: 700; color: var(--accent); }
+.note { background: var(--accent-soft); padding: 14px 16px; border-radius: 8px; margin: 16px 0; }
+.note p:last-child { margin: 0; }
+@media print { section { break-inside: avoid; } nav { display: none; } }
+.dropped td { color: var(--muted); }
+.dropped .what { text-decoration: line-through; }
+.keep { font-weight: 700; color: var(--accent); }
+td:first-child code { white-space: nowrap; }
+ol { max-width: 70ch; padding-left: 1.4rem; margin: 0 0 12px; }
+.stage { margin-top: 28px; }
+.stage h3 { font-size: 1.1rem; margin: 0 0 6px; }
+</style></head><body><main>
+<header><h1>Context engineering study guide</h1>
+<p class="lead">The same assistant is built four times. Each stage changes only one thing: <strong>what the model gets to see</strong>.</p>
+<p>Part 1 summarises the four stages. Part 2 explains the ideas behind them.</p>
+<nav aria-label="Sections"><a href="#stages">The four stages</a><a href="#results">Results</a><a href="#state">State and context</a><a href="#planner">The planner</a><a href="#cut">The two-turn cut</a><a href="#memory">Plan or memory?</a><a href="#updates">State updates</a><a href="#tracing">Tracing</a><a href="#recap">Recap</a></nav></header>
+
+<section id="stages"><h2>The four stages</h2>
+<p>The stages are cumulative: each keeps what came before and adds one idea.</p>
+<div class="table"><table><thead><tr><th>Stage</th><th>New idea</th><th>Problem it tackles</th></tr></thead><tbody>
+<tr><td><strong>0 Baseline</strong></td><td>None: send everything</td><td>The starting point for comparison</td></tr>
+<tr><td><strong>1 Planning</strong></td><td>Plan each turn, then send the plan and the last two turns</td><td>The answer model reads too much history</td></tr>
+<tr><td><strong>2 Tool loadout</strong></td><td>Offer only the tools that fit the plan</td><td>Every call carries all ten tools</td></tr>
+<tr><td><strong>3 Distillation</strong></td><td>Condense older history into memory</td><td>The planner still reads all the history</td></tr>
+</tbody></table></div>
+
+<div class="stage"><h3>Stage 0: Baseline</h3>
+<pre>START → model ⇄ tools
+          └──→ END</pre>
+<p>Every model call gets the full message history and all ten tools. It is simple and hides nothing, but its input grows with the conversation.</p></div>
+
+<div class="stage"><h3>Stage 1: Context planning</h3>
+<pre>START → plan → model ⇄ tools
+                 └──→ END</pre>
+<p>A planner reads the conversation first and fills in a short form: topic, facts, constraints, and whether a lookup is needed. The answer model gets that plan plus the last two turns.</p></div>
+
+<div class="stage"><h3>Stage 2: Dynamic tool loadout</h3>
+<pre>START → plan → select → model ⇄ tools
+                         ↑ └──→ END
+                         │ └──→ rearm ─┐
+                         └─────────────┘</pre>
+<p><code>select</code> uses the planned topic to look up which tools to offer. This is ordinary code, not a model call. If the plan needed a lookup but no tool ran, <code>rearm</code> discards the draft, reopens the read tools and retries once.</p></div>
+
+<div class="stage"><h3>Stage 3: History distillation</h3>
+<pre>START ── enough new messages? ── yes → distil ─┐
+                  │                            ▼
+                  └────────── no ───────────→ plan → select → model …
+                                                     (then as in Stage 2)</pre>
+<p>After 12 new messages, or about 2,500 estimated tokens, older history is condensed into structured memory. The planner reads that memory plus only the newer messages.</p></div></section>
+
+<section id="results"><h2>Results</h2>
+<p>Medians of three repetitions, from <code>RESULTS.md</code>. The best value in each column is highlighted.</p>
+<div class="table"><table><thead><tr><th>Stage</th><th class="num">Quality (0–100)</th><th class="num">Task success</th><th class="num">Tokens</th><th class="num">Hard gate</th></tr></thead><tbody>
+<tr><td>0 Baseline</td><td class="num">88.3</td><td class="num">70.8%</td><td class="num">300,851</td><td class="num best">3/3</td></tr>
+<tr><td>1 Planning</td><td class="num best">90.3</td><td class="num best">75.0%</td><td class="num">341,230</td><td class="num">2/3</td></tr>
+<tr><td>2 Tool loadout</td><td class="num">87.3</td><td class="num">68.8%</td><td class="num best">259,727</td><td class="num">1/3</td></tr>
+<tr><td>3 Distillation</td><td class="num">88.8</td><td class="num">66.7%</td><td class="num">264,815</td><td class="num best">3/3</td></tr></tbody></table></div>
+<p>No stage wins everything. Planning scored highest but cost the most. Tool selection was cheapest but coped worst with messy input. Distillation saved tokens and passed every gate, but its answers were less complete.</p></section>
+
+<section id="state"><h2>State and context are different things</h2>
+<ul><li><strong>State</strong> is everything LangGraph saves for the conversation. The history is in <code>state["messages"]</code>.</li>
+<li><strong>Context</strong> is the part the code chooses to send in one model call.</li></ul>
+<pre>LangGraph state (all messages)
+   ├─ planner_messages(state)       → what the planner sees
+   └─ answer_messages(state, plan)  → what the answer model sees</pre>
+<p>LangGraph doesn’t send the state to the model by itself. Each node builds its own message list. That is why every stage can store the full history but send a different part of it.</p>
+<h3>How the history carries over between turns</h3>
+<p>The runner sends only the new user message and a <code>thread_id</code>. LangGraph uses that ID to load the saved conversation and adds the new message to it. <code>InMemorySaver</code> keeps this in RAM, so it is lost when the program stops.</p></section>
+
+<section id="planner"><h2>What is the planner?</h2>
+<p>The planner is <strong>an extra model call at the start of each turn</strong>. It doesn’t reply to the user or call tools. It works out what this turn needs. For example (made up):</p>
+<pre>TurnPlan(
+    current_intent="equipment_request",
+    relevant_facts=["Maya Cohen is E001"],
+    relevant_constraints=["Don't file anything until the user says so"],
+    requires_tools=True,
+)</pre>
+<p><strong>Its advantage in one sentence:</strong> it condenses a long conversation into the few facts, rules and topic that matter now, so the answer model can work from a short, focused context.</p>
+<p>A model writes the facts, so they can be incomplete or wrong. The form guarantees the structure of the plan, not its accuracy.</p>
+<h3>What does <code>Intent = Literal[…]</code> do?</h3>
+<p>It limits the topic to eight exact values, like a dropdown menu instead of a free-text box. The code can then rely on the label, which matters in Stage 2, where the topic decides the tools. It guarantees a <em>valid</em> label, not the <em>right</em> one.</p></section>
+
+<section id="cut"><h2>Doesn’t keeping only two turns lose important data?</h2>
+<p>On its own, it would. The planner makes up for it by reading the history <strong>before</strong> the cut and writing the important details into the plan.</p>
+<pre>Full history ──→ planner ──→ facts + constraints ─┐
+     │                                            ├──→ answer model
+     └──→ last 2 turns ───────────────────────────┘</pre>
+<p><code>recent_turns</code> doesn’t delete anything. It returns a shorter list for that one call, and the full history stays in the state.</p>
+<p>Details can still be lost in two ways:</p>
+<ul><li><strong>The planner leaves something out</strong> of the plan.</li>
+<li><strong>The planner never saw it</strong>, because each tool result is cut to 400 characters in the planner’s input.</li></ul></section>
+
+<section id="memory"><h2>The planner already summarises. Why add memory?</h2>
+<p>In Stage 1, the plan shortens what the <strong>answer model</strong> reads. The <strong>planner</strong> still reads everything, every turn.</p>
+<pre>Stage 1:  ALL messages ───────────→ planner → plan + last 2 turns → answer model
+Stage 3:  memory + new messages ──→ planner → plan + last 2 turns → answer model</pre>
+<p>In the captured 12-turn session, the planner’s input reached about 2,066 estimated tokens in Stage 1, but only 442 in Stage 3.</p>
+<div class="table"><table><thead><tr><th></th><th>TurnPlan</th><th>ConversationMemory</th></tr></thead><tbody>
+<tr><td><strong>Question</strong></td><td>What does this turn need?</td><td>What should we remember from the session?</td></tr>
+<tr><td><strong>Made</strong></td><td>Every turn</td><td>When enough new messages build up</td></tr>
+<tr><td><strong>Read by</strong></td><td>Answer model</td><td>Planner, and the next distillation</td></tr>
+<tr><td><strong>Lifetime</strong></td><td>One turn</td><td>Carried forward and updated</td></tr></tbody></table></div>
+<p>Think of memory as the running case notes, and the plan as today’s to-do list drawn from them.</p></section>
+
+<section id="updates"><h2>How does the state get updated?</h2>
+<p>Each node receives the state and returns <strong>only the fields it wants to change</strong>. LangGraph merges them in before the next node runs.</p>
+<ul><li><strong><code>messages</code> is added to</strong>, because it is declared with <code>add_messages</code>.</li>
+<li><strong>Every other field is replaced</strong>, so a new plan overwrites the old one.</li></ul>
+<p>A Stage 3 turn that distils and uses a tool:</p>
+<div class="table"><table><thead><tr><th>Step</th><th>Change to the state</th></tr></thead><tbody>
+<tr><td>User message</td><td><code>messages</code> +1</td></tr>
+<tr><td><code>distil</code></td><td><code>memory</code> and <code>distilled_upto</code> replaced</td></tr>
+<tr><td><code>plan</code></td><td><code>plan</code> replaced</td></tr>
+<tr><td><code>select</code></td><td><code>loadout</code> replaced, <code>rearmed</code> reset</td></tr>
+<tr><td><code>model</code></td><td><code>messages</code> +1 (tool request)</td></tr>
+<tr><td><code>tools</code></td><td><code>messages</code> +1 for each result</td></tr>
+<tr><td><code>model</code></td><td><code>messages</code> +1 (answer)</td></tr></tbody></table></div>
+<p>The exception is <code>rearm</code>, which removes the rejected draft from <code>messages</code>.</p></section>
+
+<section id="tracing"><h2>What does <code>tracing.update</code> do?</h2>
+<p>It <strong>prints</strong> what a node is about to change, then <strong>returns the same dictionary</strong>. It doesn’t update the state. LangGraph does that, using what the node returns.</p>
+<pre>return tracing.update("distil", state, {
+    "memory": updated.model_dump(),
+    "distilled_upto": len(state["messages"]),
+})</pre>
+<p>This gives LangGraph the same result as writing it in separate steps:</p>
+<pre>changes = {"memory": ..., "distilled_upto": ...}
+tracing.update("distil", state, changes)   # prints only with --trace
+return changes                             # LangGraph uses this</pre>
+<p>Without <code>--trace</code>, it prints nothing and just returns the dictionary.</p></section>
+
+<section id="recap"><h2>Recap</h2><ol>
+<li><strong>State is what you store; context is what you send.</strong></li>
+<li><strong>The planner</strong> picks what matters for this turn.</li>
+<li><strong>The tool loadout</strong> offers only the tools that fit.</li>
+<li><strong>Distillation</strong> stops the planner’s own input from growing without limit.</li>
+<li><strong>Every reduction is a trade-off:</strong> fewer tokens, but more chance of missing something.</li></ol>
+<h3>More detail</h3>
+<ul><li><a href="stage01-policy-explained.html">Stage 1: stage01_policy.py explained</a></li>
+<li><a href="stage02-tool-loadout-explained.html">Stage 2: dynamic tool loadout explained</a></li>
+<li><a href="stage03-distillation-explained.html">Stage 3: history distillation explained</a></li>
+<li><a href="evals-explained.html">Evals: how the stages are scored</a></li></ul></section>
+</main></body></html>

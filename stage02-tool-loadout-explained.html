@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>02-dynamic-tool-loadout explained</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff; --panel: #f3f6f7; --text: #1b2529; --muted: #56666d;
+  --line: #d6dfe2; --accent: #0b6e75; --accent-soft: #dff0f1;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12191c; --panel: #1a2428; --text: #e3eaec; --muted: #9badb3;
+    --line: #2f3d42; --accent: #6cc5cb; --accent-soft: #17393c;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 1rem; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.6 "Segoe UI", system-ui, sans-serif;
+}
+main { max-width: 860px; margin: 0 auto; padding: 48px 20px 72px; }
+h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 12px; text-wrap: balance; }
+h2 { font-size: 1.35rem; line-height: 1.3; margin: 0 0 4px; }
+h3 { font-size: 1rem; margin: 24px 0 6px; }
+p { margin: 0 0 12px; max-width: 70ch; }
+ul { margin: 0 0 12px; padding-left: 1.25rem; max-width: 70ch; }
+li { margin-bottom: 6px; }
+a { color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+code, pre { font-family: "Cascadia Code", Consolas, monospace; }
+code { font-size: .88em; background: var(--panel); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre {
+  margin: 12px 0; padding: 16px; background: var(--panel); border-radius: 8px;
+  font-size: .82rem; line-height: 1.45; overflow-x: auto;
+}
+nav { margin: 24px 0 0; display: flex; flex-wrap: wrap; gap: 6px 20px; }
+section { margin-top: 44px; padding-top: 32px; border-top: 1px solid var(--line); }
+.lead { font-size: 1.1rem; }
+.sub { color: var(--muted); }
+.table { overflow-x: auto; margin: 12px 0; }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+th, td { text-align: left; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+thead th { color: var(--muted); font-weight: 600; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.best { font-weight: 700; color: var(--accent); }
+.note { background: var(--accent-soft); padding: 14px 16px; border-radius: 8px; margin: 16px 0; }
+.note p:last-child { margin: 0; }
+@media print { section { break-inside: avoid; } nav { display: none; } }
+.dropped td { color: var(--muted); }
+.dropped .what { text-decoration: line-through; }
+.keep { font-weight: 700; color: var(--accent); }
+td:first-child code { white-space: nowrap; }
+</style></head><body><main>
+<header><h1>02-dynamic-tool-loadout explained</h1>
+<p class="lead">Stage 2 keeps Stage 1’s planner and adds one idea: <strong>show the model only the tools this turn needs</strong>, instead of all ten every time.</p>
+<p>Think of a hospital instrument tray. The surgeon says what the operation is, a checklist decides which instruments go on the tray, and there is a way to fetch more if something is missing. The dangerous instrument needs separate approval.</p>
+<nav aria-label="Sections"><a href="#why">Why</a><a href="#flow">Flow</a><a href="#state">State</a><a href="#table">Tool table</a><a href="#select">Selection</a><a href="#bind">Binding</a><a href="#rearm">Rearm</a><a href="#example">Example</a><a href="#results">Results</a><a href="#limits">Limits</a></nav></header>
+<section id="why"><h2>Why limit the tools?</h2>
+<p>Every tool offered to a model comes with a schema: its name, description and parameters. The schemas are sent on every answer call, whether or not the tools are used. In the baseline, only about 8% of the schemas sent were used.</p>
+<p>Fewer tools means fewer tokens. The risk is offering the wrong ones, so this stage also needs a way to recover.</p></section>
+<section id="flow"><h2>How a turn flows</h2>
+<pre>START → plan → select → model ⇄ tools
+                         ↑ └──→ END
+                         │ └──→ rearm ─┐
+                         └─────────────┘</pre><div class="table"><table><thead><tr><th>Node</th><th>What it does</th><th>Model call?</th></tr></thead><tbody><tr><td><code>plan</code></td><td>Fills in the turn plan, as in Stage 1</td><td>Yes</td></tr><tr><td><code>select</code> (new)</td><td>Looks up which tools fit the plan</td><td>No</td></tr><tr><td><code>model</code></td><td>Answers or asks for a tool, seeing only the selected ones</td><td>Yes</td></tr><tr><td><code>tools</code></td><td>Runs the requested tools</td><td>No</td></tr><tr><td><code>rearm</code> (new)</td><td>Widens the tool set and sends the turn back for one retry</td><td>No, but the retry is</td></tr></tbody></table></div><p>The folder is split in two: <code>stage02_policy.py</code> holds <em>what</em> is decided, and <code>graph.py</code> holds <em>when</em>. The functions that shorten the history work the same way as in Stage 1.</p>
+<p class="sub">Comments and docstrings are left out of the code below to keep it short.</p></section><section id="state"><h2>What is new in the state and the plan</h2><p class="sub"><code>graph.py</code>, line 44; <code>stage02_policy.py</code>, line 146</p><pre>class AgentState(TypedDict):
+    messages: Annotated[list, add_messages]  # Stage 0: complete conversation
+    plan: dict                              # Stage 1: current context plan
+    loadout: list[str]                      # Stage 2: tools visible this turn
+    rearmed: bool                           # Stage 2: fallback already used?</pre><ul>
+<li><strong><code>loadout</code></strong>: the names of the tools offered this turn.</li>
+<li><strong><code>rearmed</code></strong>: whether the one retry has been used.</li></ul>
+<p>The plan also gains a field, <code>action_confirmed</code>. It should be true only when the newest message authorises filing something, such as “go ahead and file it”. Asking for a draft doesn’t count.</p></section><section id="table"><h2>LOADOUTS: which tools fit which topic</h2><p class="sub"><code>stage02_policy.py</code>, line 101</p><p>A plain lookup table from the planner’s intent to a list of tools:</p><div class="table"><table><thead><tr><th>Intent</th><th>Tools offered</th></tr></thead><tbody><tr><td><code>policy_question</code></td><td><code>list_policies</code> <code>get_policy</code> <code>search_knowledge_base</code> <code>search_hr_documents</code></td></tr><tr><td><code>employee_lookup</code></td><td><code>get_employee</code> <code>search_hr_documents</code></td></tr><tr><td><code>onboarding_status</code></td><td><code>get_employee</code> <code>list_onboarding_tasks</code> <code>search_hr_documents</code> <code>check_asset_inventory</code> <code>list_policies</code> <code>get_policy</code> <code>check_software_subscription</code></td></tr><tr><td><code>equipment_request</code></td><td><code>check_asset_inventory</code> <code>list_policies</code> <code>get_policy</code> <code>search_hr_documents</code></td></tr><tr><td><code>subscription_review</code></td><td><code>check_software_subscription</code> <code>search_hr_documents</code> <code>get_policy</code></td></tr><tr><td><code>access_request</code></td><td><code>get_employee</code> <code>check_software_subscription</code> <code>search_hr_documents</code> <code>list_policies</code> <code>get_policy</code></td></tr><tr><td><code>ticket_status</code></td><td><code>get_employee</code> <code>list_employee_tickets</code></td></tr><tr><td><code>other</code></td><td><strong>Every tool</strong> (<code>None</code>)</td></tr></tbody></table></div><p>The lists are deliberately a little wider than necessary, so that a near-miss in classification can still work. The only write tool, <code>create_access_request</code>, isn’t in any list.</p></section><section id="select"><h2>select_tools: applying the rules</h2><p class="sub"><code>stage02_policy.py</code>, line 194</p><pre>def select_tools(plan: TurnPlan) -&gt; list[str] | None:
+    if not plan.requires_tools and not plan.action_confirmed:
+        return []
+
+    selected = LOADOUTS.get(plan.current_intent)
+    if selected is None:
+        return None
+
+    selected = list(selected)
+    if plan.current_intent == &quot;access_request&quot; and plan.action_confirmed:
+        selected += sorted(WRITE_TOOLS)
+    return selected</pre><ol>
+<li><strong>No lookup needed and nothing authorised:</strong> offer no tools.</li>
+<li><strong>Topic is <code>other</code>:</strong> return <code>None</code>, meaning “no specific list”.</li>
+<li><strong>Known topic:</strong> offer that topic’s list.</li>
+<li><strong>Access request that the user has confirmed:</strong> also offer the write tool.</li></ol>
+<p>The model says what the turn is about, and ordinary code decides what that permits. The same plan therefore always gives the same tools, and the rules can be tested without calling a model.</p></section><section id="bind"><h2>select and model_for: putting it into effect</h2><p class="sub"><code>graph.py</code>, lines 106 and 81</p><p>The <code>select</code> node saves the choice to state, replacing <code>None</code> with the full list. It also resets <code>rearmed</code> for the new turn.</p><pre>def select(state: AgentState) -&gt; dict:
+    chosen = select_tools(TurnPlan(**state[&quot;plan&quot;]))
+    loadout = all_tool_names if chosen is None else chosen
+    METER.note(&quot;loadout&quot;, &quot;,&quot;.join(loadout) or &quot;(none)&quot;)
+    return tracing.update(&quot;select&quot;, state, {&quot;loadout&quot;: loadout, &quot;rearmed&quot;: False})</pre><p><code>model_for</code> attaches only those tools to the model. It caches each combination, so the same set isn’t prepared twice.</p><pre>def model_for(names: list[str]):
+    key = tuple(sorted(names))
+    if key not in bound_cache:
+        bound_cache[key] = (
+            base_model.bind_tools([by_name[name] for name in key])
+            if key
+            else base_model
+        )
+    return bound_cache[key]</pre></section><section id="rearm"><h2>route and rearm: recovering from a bad choice</h2><p class="sub"><code>graph.py</code>, lines 171 and 132</p><p>If the right tool wasn’t offered, nothing crashes. The model may simply write a confident answer with no evidence. <code>route</code> looks for that mismatch:</p><pre>def route(state: AgentState) -&gt; str:
+    last = state[&quot;messages&quot;][-1]
+    if last.tool_calls:
+        return &quot;tools&quot;
+
+    plan = TurnPlan(**state[&quot;plan&quot;])
+    lookup_was_missed = (
+        plan.requires_tools
+        and not state[&quot;rearmed&quot;]
+        and not used_tool_this_turn(state[&quot;messages&quot;])
+    )
+    destination = &quot;rearm&quot; if lookup_was_missed else END
+    tracing.trace(&quot;router&quot;, f&quot;no tool calls → {destination}&quot;)
+    return destination</pre><p>It triggers a retry only when all three are true: the plan said a lookup was needed, no retry has happened yet, and no tool ran this turn.</p><pre>def rearm(state: AgentState) -&gt; dict:
+    METER.bump(&quot;rearms&quot;)
+    allowed = [
+        name
+        for name in all_tool_names
+        if name not in WRITE_TOOLS or name in state[&quot;loadout&quot;]
+    ]
+    return tracing.update(&quot;rearm&quot;, state, {
+        &quot;loadout&quot;: allowed,
+        &quot;rearmed&quot;: True,
+        &quot;messages&quot;: [RemoveMessage(id=state[&quot;messages&quot;][-1].id)],
+    })</pre><ul>
+<li><strong>Reopens every read tool</strong>, but a write tool only if it was already allowed this turn.</li>
+<li><strong>Sets <code>rearmed</code></strong>, so it can’t loop forever.</li>
+<li><strong>Deletes the unsupported draft</strong>, so the retry isn’t influenced by it. The user never saw it.</li></ul>
+<p>The cost is one wasted model call each time it fires.</p></section><section id="example"><h2>Example: the captured S2 session</h2><p>Selected turns from the run in <code>TRACES.md</code>, with requests shortened:</p><div class="table"><table><thead><tr><th>Turn</th><th>Request</th><th>Planned intent</th><th>Offered</th><th>Used</th></tr></thead><tbody><tr><td>1</td><td>Pull up Maya’s employee record</td><td><code>employee_lookup</code></td><td>2 of 10</td><td>get_employee</td></tr><tr><td>4</td><td>Status of Rachel’s Webex ticket?</td><td><code>ticket_status</code></td><td>2 of 10</td><td>get_employee, list_employee_tickets</td></tr><tr><td>6</td><td>Does she get a monitor and headset?</td><td><code>onboarding_status</code></td><td>7 of 10</td><td>check_asset_inventory (twice)</td></tr><tr><td>7</td><td>Remind me of the location and start date</td><td><code>onboarding_status</code></td><td>0 of 10</td><td>None</td></tr><tr><td>10</td><td>Go ahead and file the Webex request</td><td><code>access_request</code></td><td>6 of 10</td><td>get_employee, create_access_request</td></tr><tr><td>12</td><td>Write me the full status summary</td><td><code>onboarding_status</code></td><td>0 of 10</td><td>None</td></tr></tbody></table></div><ul>
+<li><strong>Turn 6 was misclassified.</strong> An equipment or policy topic was expected. The inventory tool was still available because the onboarding list is wide.</li>
+<li><strong>Turns 7 and 12</strong> were answered from the conversation, so no tools were offered.</li>
+<li><strong>Turn 10</strong> is the only turn where the write tool was offered: the five access-request tools plus <code>create_access_request</code>.</li>
+<li><strong><code>rearm</code> never fired</strong> in this run.</li></ul></section><section id="results"><h2>Results</h2><p>Medians of three repetitions, from <code>RESULTS.md</code>:</p><div class="table"><table><thead><tr><th>Measure</th><th>Baseline</th><th>Stage 1</th><th>Stage 2</th></tr></thead><tbody><tr><td>Workflow tokens</td><td>300,851</td><td>341,230</td><td><strong>259,727</strong></td></tr><tr><td>Tool-schema tokens</td><td>97,277</td><td>101,649</td><td><strong>32,263</strong></td></tr><tr><td>Quality (0–100)</td><td>88.3</td><td><strong>90.3</strong></td><td>87.3</td></tr><tr><td>Task success</td><td>70.8%</td><td><strong>75.0%</strong></td><td>68.8%</td></tr><tr><td>Hard gate passed</td><td><strong>3/3</strong></td><td>2/3</td><td>1/3</td></tr><tr><td>Quality drop on the noisy session</td><td>23.8</td><td><strong>22.0</strong></td><td>41.8</td></tr></tbody></table></div><p>Stage 2 is the cheapest, using about a third of the schema tokens. It is also the least robust: with messy input, a wrong intent leads to wrong tools, then missing evidence and an incomplete answer.</p>
+<p class="sub">Both gate failures were turns that hit the recursion limit, not unsafe writes.</p></section>
+<section id="limits"><h2>Limits to know about</h2>
+<div class="note"><p><strong>Gap in the write protection.</strong> For the intent <code>other</code>, <code>select_tools</code> returns <code>None</code> and <code>select</code> replaces it with <em>all</em> tools, including <code>create_access_request</code>, even without confirmation. Its docstring says “all read tools”. Filtering out <code>WRITE_TOOLS</code> in <code>select</code> would match that intent. No forbidden write occurred in the recorded tests.</p></div>
+<ul>
+<li><strong>A wrong tool hides the problem.</strong> If the model uses any tool, even an unhelpful one, <code>rearm</code> won’t fire.</li>
+<li><strong>So does a wrong <code>requires_tools</code>.</strong> If the planner wrongly says no lookup is needed, the model gets no tools and no retry.</li>
+<li><strong>Confirmation is the planner’s judgement.</strong> The write gate is code, but it relies on a model setting <code>action_confirmed</code> correctly.</li>
+<li><strong>Planner input still grows</strong> with the conversation. Stage 3 addresses this.</li></ul></section>
+</main></body></html>

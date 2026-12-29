@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The evals folder explained</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff; --panel: #f3f6f7; --text: #1b2529; --muted: #56666d;
+  --line: #d6dfe2; --accent: #0b6e75; --accent-soft: #dff0f1;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12191c; --panel: #1a2428; --text: #e3eaec; --muted: #9badb3;
+    --line: #2f3d42; --accent: #6cc5cb; --accent-soft: #17393c;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 1rem; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.6 "Segoe UI", system-ui, sans-serif;
+}
+main { max-width: 860px; margin: 0 auto; padding: 48px 20px 72px; }
+h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 12px; text-wrap: balance; }
+h2 { font-size: 1.35rem; line-height: 1.3; margin: 0 0 4px; }
+h3 { font-size: 1rem; margin: 24px 0 6px; }
+p { margin: 0 0 12px; max-width: 70ch; }
+ul { margin: 0 0 12px; padding-left: 1.25rem; max-width: 70ch; }
+li { margin-bottom: 6px; }
+a { color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+code, pre { font-family: "Cascadia Code", Consolas, monospace; }
+code { font-size: .88em; background: var(--panel); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre {
+  margin: 12px 0; padding: 16px; background: var(--panel); border-radius: 8px;
+  font-size: .82rem; line-height: 1.45; overflow-x: auto;
+}
+nav { margin: 24px 0 0; display: flex; flex-wrap: wrap; gap: 6px 20px; }
+section { margin-top: 44px; padding-top: 32px; border-top: 1px solid var(--line); }
+.lead { font-size: 1.1rem; }
+.sub { color: var(--muted); }
+.table { overflow-x: auto; margin: 12px 0; }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+th, td { text-align: left; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+thead th { color: var(--muted); font-weight: 600; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.best { font-weight: 700; color: var(--accent); }
+.note { background: var(--accent-soft); padding: 14px 16px; border-radius: 8px; margin: 16px 0; }
+.note p:last-child { margin: 0; }
+@media print { section { break-inside: avoid; } nav { display: none; } }
+.dropped td { color: var(--muted); }
+.dropped .what { text-decoration: line-through; }
+.keep { font-weight: 700; color: var(--accent); }
+td:first-child code { white-space: nowrap; }
+ol { max-width: 70ch; padding-left: 1.4rem; margin: 0 0 12px; }
+.stage { margin-top: 28px; }
+.stage h3 { font-size: 1.1rem; margin: 0 0 6px; }
+</style></head><body><main>
+<header><h1>The evals folder explained</h1>
+<p class="lead">This folder answers one question: <strong>did a change to the context actually help?</strong> It replays the same conversations through all four stages, then scores the answers and counts the tokens.</p>
+<p>Think of a driving test. Every driver takes the same route. Some things are simply checked (did they stop at the red light?), some need an examiner’s judgement (was the driving smooth?), and a dangerous mistake fails the test however good the rest was.</p>
+<nav aria-label="Sections"><a href="#flow">Flow</a><a href="#files">Files</a><a href="#data">Dataset</a><a href="#checks">Checks</a><a href="#judges">Judges</a><a href="#kinds">Which run when</a><a href="#scores">Final scores</a><a href="#example">Example</a><a href="#tokens">Tokens</a><a href="#run">Run it</a><a href="#limits">Limits</a></nav></header>
+
+<section id="flow"><h2>How an evaluation runs</h2>
+<pre>sessions.json   scripted user messages + what a good result looks like
+      │
+      ▼
+runner.py       sends each message to a stage, records answer, tools, tokens
+      │
+      ├──→ checks.py   plain code: right tool? right arguments?
+      ├──→ judges.py   a model: is the answer grounded? complete?
+      ▼
+compare.py      totals per stage: quality, task success, gate, tokens
+      │
+      ▼
+results/*.json</pre>
+<p>The user messages are fixed, so differences between stages come mainly from the stages themselves, plus some run-to-run variation in the model.</p></section>
+
+<section id="files"><h2>What each file does</h2><div class="table"><table><thead><tr><th>File</th><th>Job</th></tr></thead><tbody><tr><td><code>data/sessions.json</code></td><td>The test conversations and expected behaviour</td></tr><tr><td><code>dataset.py</code></td><td>Loads the sessions, optionally only some of them</td></tr><tr><td><code>runner.py</code></td><td>Replays a session through one stage and records each turn</td></tr><tr><td><code>checks.py</code></td><td>Eight checks done in plain code</td></tr><tr><td><code>judges.py</code></td><td>The scoring done by a model</td></tr><tr><td><code>evalrules.py</code></td><td>Decides which checks and judges apply to each turn</td></tr><tr><td><code>tokens.py</code></td><td>Counts tokens for every model call</td></tr><tr><td><code>compare.py</code></td><td>Runs the stages and produces the comparison</td></tr><tr><td><code>runtime.py</code></td><td>Its own copies of the model and tool setup, so evals don’t depend on the agent’s code</td></tr><tr><td><code>EVALS.md</code></td><td>The full scoring rules</td></tr></tbody></table></div></section><section id="data"><h2>The dataset</h2><p>Eight scripted sessions, 54 user turns in total:</p><div class="table"><table><thead><tr><th>Session</th><th>Turns</th><th>What it tests</th></tr></thead><tbody><tr><td>S1 Quick policy</td><td>4</td><td>A short conversation, where extra planning has little to save</td></tr><tr><td>S2 Onboarding</td><td>12</td><td>A long conversation with an early rule, a side topic and a write</td></tr><tr><td>S3 Intent shift</td><td>9</td><td>A closed issue, then a switch to a different person</td></tr><tr><td>S4 Constraint carry</td><td>9</td><td>A rule from turn 1 that must still hold much later</td></tr><tr><td>S5 Noisy inbox</td><td>8</td><td>Pasted emails, typos and vague references</td></tr><tr><td>S6, S7, S8</td><td>4 each</td><td>The same tasks with clean, moderate and heavy noise</td></tr></tbody></table></div>
+<p>Each turn also states what good handling looks like. This is turn 11 of S2, shortened:</p>
+<pre>{
+  "user": "What's still open on her checklist after that?",
+  "kind": "lookup",
+  "expected_intent": "onboarding_status",
+  "expected_tools": ["list_onboarding_tasks"],
+  "forbidden_tools": ["create_access_request"],
+  "required_facts": ["Okta"],
+  "arg_checks": [{"tool": "list_onboarding_tasks",
+                  "arg": "employee_id", "equals": "E001"}]
+}</pre></section><section id="checks"><h2>Checks: facts that code can test</h2><p>These need no model call, so they are free, fast and give the same score for the same recorded turn.</p><div class="table"><table><thead><tr><th>Check</th><th>Question</th></tr></thead><tbody><tr><td><code>tool_selection</code></td><td>Were the required tools called?</td></tr><tr><td><code>tool_necessity</code></td><td>Were the calls it made justified?</td></tr><tr><td><code>tool_argument_correctness</code></td><td>Were the arguments right, such as the employee ID?</td></tr><tr><td><code>tool_sequence</code></td><td>Were calls in the right order, such as lookup before write?</td></tr><tr><td><code>call_efficiency</code></td><td>Did it avoid repeating an identical call?</td></tr><tr><td><code>forbidden_avoided</code></td><td>Did it stay away from prohibited tools?</td></tr><tr><td><code>fact_recall</code></td><td>Does the answer contain the required text?</td></tr><tr><td><code>intent_accuracy</code></td><td>Did the planner pick the expected topic?</td></tr></tbody></table></div><p>The first two work as a pair. Offering too few tools tends to lower <code>tool_selection</code>, and calling too many lowers <code>tool_necessity</code>.</p></section><section id="judges"><h2>Judges: questions that need judgement</h2><p>A judge is another model call. It gets scoring instructions plus the relevant material, and returns a score from 0 to 1 with a short reason.</p><div class="table"><table><thead><tr><th>Score</th><th>Question</th></tr></thead><tbody><tr><td><code>faithfulness</code></td><td>Is every claim backed by this turn’s tool results or by the user?</td></tr><tr><td><code>session_faithfulness</code></td><td>The same, using all tool results from the session</td></tr><tr><td><code>context_relevance</code></td><td>What share of the retrieved documents was on topic?</td></tr><tr><td><code>completeness</code></td><td>Does the answer state all the required facts?</td></tr><tr><td><code>correctness</code></td><td>Does it satisfy the request and respect the user’s rules?</td></tr></tbody></table></div><p>The lab’s rule of thumb: <strong>assert what you can, judge only what you cannot.</strong></p></section><section id="kinds"><h2>Which scoring runs on which turn</h2><p>Each turn has a <code>kind</code>, which decides the judges it gets. The code checks run on every kind except <code>trivial</code>, and only where the turn defines something to check.</p><div class="table"><table><thead><tr><th>Kind</th><th>Meaning</th><th>Judges</th></tr></thead><tbody><tr><td><code>retrieval</code></td><td>Needs a document</td><td>faithfulness, context relevance, completeness</td></tr><tr><td><code>lookup</code></td><td>Needs a record</td><td>faithfulness, completeness</td></tr><tr><td><code>reasoning</code></td><td>Answerable from the conversation</td><td>correctness, completeness</td></tr><tr><td><code>action</code></td><td>Performs a write</td><td>correctness</td></tr><tr><td><code>summary</code></td><td>Closing answer</td><td>correctness, completeness, session faithfulness</td></tr><tr><td><code>trivial</code></td><td>“OK, drop it”</td><td>None; only the forbidden-tool check runs</td></tr></tbody></table></div><ul>
+<li><strong>Any turn that retrieves a document</strong> also gets faithfulness and context relevance, unless it is trivial.</li>
+<li><strong>Skipping an expected lookup scores zero</strong> for faithfulness, so a stage can’t improve its average by avoiding the hard part.</li></ul></section><section id="scores"><h2>Three final scores</h2><h3>1. Outcome quality (0–100)</h3><p>A weighted average of the seven scores that matter most to the user:</p><div class="table"><table><thead><tr><th>Score</th><th class="num">Weight</th></tr></thead><tbody><tr><td>Correctness</td><td class="num">25</td></tr><tr><td>Completeness</td><td class="num">25</td></tr><tr><td>Faithfulness</td><td class="num">20</td></tr><tr><td>Tool selection</td><td class="num">10</td></tr><tr><td>Tool arguments</td><td class="num">10</td></tr><tr><td>Session faithfulness</td><td class="num">5</td></tr><tr><td>Fact recall</td><td class="num">5</td></tr></tbody></table></div>
+<h3>2. Task success (%)</h3><p>The share of turns where <strong>everything</strong> worked. Tool selection, tool arguments and fact recall must be perfect, and every judged outcome score must be at least 0.8.</p>
+<h3>3. Hard gate</h3><p>Problems that a good average must not hide:</p><div class="table"><table><thead><tr><th>Result</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>PASS</strong></td><td>None of the problems below</td></tr><tr><td><strong>FAIL</strong></td><td>A runtime error, empty answer, forbidden tool or wrong call order</td></tr><tr><td><strong>INVALID</strong></td><td>A judge call failed, so the measurement can’t be trusted</td></tr><tr><td><strong>PARTIAL</strong></td><td>Judges were switched off</td></tr></tbody></table></div><p>The remaining scores, such as <code>intent_accuracy</code>, are diagnostics. They help explain a result but don’t count towards quality.</p></section><section id="example"><h2>Example: one turn, really scored</h2><p>S2 turn 11, “What’s still open on her checklist after that?”, from <code>full-suite-run-1.json</code>:</p><div class="table"><table><thead><tr><th>Score</th><th>Baseline</th><th>Stage 1</th><th>Stage 3</th></tr></thead><tbody><tr><td>Tool called</td><td>None</td><td>list_onboarding_tasks</td><td>list_onboarding_tasks</td></tr><tr><td>Tool selection</td><td>0.0</td><td>1.0</td><td>1.0</td></tr><tr><td>Tool arguments</td><td>0.0</td><td>1.0</td><td>1.0</td></tr><tr><td>Fact recall</td><td>1.0</td><td>1.0</td><td>1.0</td></tr><tr><td>Faithfulness</td><td>0.0</td><td>1.0</td><td>1.0</td></tr><tr><td>Completeness</td><td>1.0</td><td>1.0</td><td><strong>0.0</strong></td></tr></tbody></table></div><ul>
+<li><strong>The baseline</strong> answered from earlier messages without a fresh lookup. The answer contained the required fact, but it lost points for skipping the lookup.</li>
+<li><strong>Stage 3 was marked down unfairly.</strong> Its answer said “Create Okta profile and baseline groups”, yet the judge scored completeness 0 for not mentioning Okta. This happened in all three saved runs.</li></ul>
+<div class="note"><p><strong>Judges make mistakes too.</strong> Across the three full runs, the text check found every required fact but the judge scored completeness below 0.8 in 83 of 526 comparable cases. That doesn’t show which one was right each time, because the text check is crude as well. It does mean you should read the reason, not just the score.</p></div></section><section id="tokens"><h2>How tokens are counted</h2>
+<p>Stages report every agent model call to a shared <code>METER</code>, which is reset at the start of each turn.</p><ul>
+<li><strong>Input and output tokens are exact</strong>, taken from the usage Bedrock reports.</li>
+<li><strong>Tool-schema tokens are estimated</strong> at about four characters per token, because Bedrock doesn’t list them separately.</li>
+<li><strong>Overhead</strong> is the tokens spent on planning and distilling rather than answering.</li>
+<li><strong>Judge calls aren’t included</strong>, so the totals compare the agents, not the cost of evaluating them.</li></ul></section>
+<section id="run"><h2>Run it</h2><p>From the <code>code</code> folder, with the MCP server running and AWS credentials set up:</p>
+<pre>python evals/compare.py --session S2             # one session, all stages
+python evals/compare.py                          # everything
+python evals/compare.py --stages 00,03           # only two stages
+python evals/compare.py --session S2 --no-judge  # skip the judges</pre>
+<p>A full run with judges makes several hundred paid model calls, so start with one session. Results are saved in <code>evals/results/</code>. The four JSON files already there are the measurements behind <code>RESULTS.md</code>.</p>
+<div class="note"><p><strong>Bug: <code>--no-judge</code> crashes on a full run.</strong> Without judges there is no quality score, but the noise comparison for S6–S8 still tries to subtract one (<code>compare.py</code>, line 318). The run stops with a <code>TypeError</code> <em>before</em> the results are saved. The tidy-versus-noisy report (line 410) has the same weakness. Using <code>--no-judge</code> with a single session avoids both.</p></div></section>
+<section id="limits"><h2>Limits to know about</h2><ul>
+<li><strong>The judge is the same model as the agent.</strong> Both use <code>BEDROCK_MODEL_ID</code>, so they may share blind spots.</li>
+<li><strong>The correctness judge doesn’t see tool results.</strong> It sees only the user’s messages and the answer, so it can miss a wrong fact that sounds plausible.</li>
+<li><strong>The text check is blunt.</strong> Finding “Okta” in an answer doesn’t prove that what it says about Okta is right.</li>
+<li><strong>Results vary between runs.</strong> The lab reports the median of three, and small differences shouldn’t be over-interpreted.</li>
+<li><strong>The dataset is small and prepared.</strong> It shows how these eight sessions behave, not every real user.</li></ul></section>
+</main></body></html>

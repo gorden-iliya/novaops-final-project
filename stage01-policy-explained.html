@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stage01_policy.py explained</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff; --panel: #f3f6f7; --text: #1b2529; --muted: #56666d;
+  --line: #d6dfe2; --accent: #0b6e75; --accent-soft: #dff0f1;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12191c; --panel: #1a2428; --text: #e3eaec; --muted: #9badb3;
+    --line: #2f3d42; --accent: #6cc5cb; --accent-soft: #17393c;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 1rem; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.6 "Segoe UI", system-ui, sans-serif;
+}
+main { max-width: 860px; margin: 0 auto; padding: 48px 20px 72px; }
+h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 12px; text-wrap: balance; }
+h2 { font-size: 1.35rem; line-height: 1.3; margin: 0 0 4px; }
+h3 { font-size: 1rem; margin: 24px 0 6px; }
+p { margin: 0 0 12px; max-width: 70ch; }
+ul { margin: 0 0 12px; padding-left: 1.25rem; max-width: 70ch; }
+li { margin-bottom: 6px; }
+a { color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+code, pre { font-family: "Cascadia Code", Consolas, monospace; }
+code { font-size: .88em; background: var(--panel); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre {
+  margin: 12px 0; padding: 16px; background: var(--panel); border-radius: 8px;
+  font-size: .82rem; line-height: 1.45; overflow-x: auto;
+}
+nav { margin: 24px 0 0; display: flex; flex-wrap: wrap; gap: 6px 20px; }
+section { margin-top: 44px; padding-top: 32px; border-top: 1px solid var(--line); }
+.lead { font-size: 1.1rem; }
+.sub { color: var(--muted); }
+.table { overflow-x: auto; margin: 12px 0; }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+th, td { text-align: left; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+thead th { color: var(--muted); font-weight: 600; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.best { font-weight: 700; color: var(--accent); }
+.note { background: var(--accent-soft); padding: 14px 16px; border-radius: 8px; margin: 16px 0; }
+.note p:last-child { margin: 0; }
+@media print { section { break-inside: avoid; } nav { display: none; } }
+.dropped td { color: var(--muted); }
+.dropped .what { text-decoration: line-through; }
+.keep { font-weight: 700; color: var(--accent); }
+</style></head><body><main>
+<header>
+<h1>stage01_policy.py explained</h1>
+<p class="lead">This file decides <strong>what each model call gets to see</strong> in Stage 1. It never calls a model itself: it builds the messages, and <code>graph.py</code> sends them.</p>
+<p>Think of a colleague briefing a specialist before a meeting. The colleague (the planner) reads the whole case file and writes a short brief. The specialist (the answer model) gets the brief and the latest exchange, not the whole file.</p>
+<nav aria-label="Sections"><a href="#flow">Flow</a><a href="#plan">TurnPlan</a><a href="#prompt">Planner prompt</a><a href="#transcript">Transcript</a><a href="#planner">Planner input</a><a href="#window">Window</a><a href="#answer">Answer input</a><a href="#effect">Effect</a><a href="#limits">Limits</a></nav>
+</header>
+<section id="flow"><h2>How the pieces fit</h2>
+<p>Everything starts from the same saved state. Two functions turn it into two different views.</p>
+<pre>              state["messages"]  (everything, always kept)
+                 │                              │
+        planner_messages()               answer_messages()
+        whole history as text            last 2 turns only
+                 │                              │
+                 ▼                              ▼
+          planner model ──→ TurnPlan ──→ answer model ⇄ tools
+                                                │
+                                                ▼
+                                              reply</pre>
+<div class="table"><table><thead><tr><th>Name</th><th>Job</th></tr></thead><tbody>
+<tr><td><code>TurnPlan</code></td><td>Defines the form the planner fills in</td></tr>
+<tr><td><code>PLANNER_PROMPT</code></td><td>Tells the planner how to fill it in</td></tr>
+<tr><td><code>render_transcript</code></td><td>Turns messages into plain text for the planner</td></tr>
+<tr><td><code>planner_messages</code></td><td>Builds the planner's input</td></tr>
+<tr><td><code>recent_turns</code>, <code>conversation_window</code></td><td>Cut the history down for the answer model</td></tr>
+<tr><td><code>render_plan</code>, <code>answer_messages</code></td><td>Build the answer model's input</td></tr>
+</tbody></table></div></section>
+<section id="plan"><h2>TurnPlan: the planner’s form</h2><p class="sub">Line 116</p><p>The planner must return these four fields rather than free text. The field descriptions are part of the instructions the model receives.</p><pre>class TurnPlan(BaseModel):
+    &quot;&quot;&quot;The structured context plan for ONE user turn.&quot;&quot;&quot;
+
+    current_intent: Intent = Field(description=&quot;Topic of the newest message.&quot;)
+    relevant_facts: list[str] = Field(
+        default_factory=list,
+        description=(
+            &quot;Values from earlier turns this answer needs: ids, dates, numbers, &quot;
+            &quot;tool results. The value itself, not a pointer to it.&quot;
+        ),
+    )
+    relevant_constraints: list[str] = Field(
+        default_factory=list,
+        description=&quot;Rules the user stated that are still in force.&quot;,
+    )
+    requires_tools: bool = Field(
+        description=&quot;False only if every fact needed is already in this conversation.&quot;
+    )</pre><ul>
+<li><strong><code>current_intent</code></strong>: one of eight fixed topics, such as <code>policy_question</code> or <code>ticket_status</code>.</li>
+<li><strong><code>relevant_facts</code></strong>: actual values to carry forward, such as “E001”, not “the ID mentioned earlier”.</li>
+<li><strong><code>relevant_constraints</code></strong>: rules the user set that still apply.</li>
+<li><strong><code>requires_tools</code></strong>: whether a lookup is needed. Stage 1 records this but never acts on it. Stage 2 starts using it.</li></ul></section><section id="prompt"><h2>PLANNER_PROMPT: the rules</h2><p class="sub">Line 136, with the topic definitions in <code>INTENT_GLOSS</code> at line 98</p>
+<p>The prompt defines each topic, then gives the planner its rules. The main ones:</p><ul>
+<li><strong>Classify only the newest message</strong>, so the plan follows a change of subject.</li>
+<li><strong>When unsure, keep the fact.</strong> A missing fact breaks the answer; a spare one costs a few tokens.</li>
+<li><strong>Keep constraints until the user withdraws them</strong>, and drop anything resolved or abandoned.</li>
+<li><strong>Look past pasted emails and signatures</strong> to the actual request.</li>
+<li><strong>A new topic needs a new lookup</strong>, even if it looks similar to the last one.</li></ul></section><section id="transcript"><h2>render_transcript: history as text</h2><p class="sub">Line 66</p><p>Flattens the messages into labelled lines such as <code>[human] …</code> and <code>[tool result: get_employee] …</code>.</p><pre>def render_transcript(messages: list, tool_chars: int = 400) -&gt; str:
+    lines = []
+    for message in messages:
+        role = message.__class__.__name__.replace(&quot;Message&quot;, &quot;&quot;).lower()
+        if role == &quot;tool&quot;:
+            body = message_text(message)
+            if len(body) &gt; tool_chars:
+                body = body[:tool_chars] + f&quot;... [+{len(body) - tool_chars} chars dropped]&quot;
+            lines.append(f&quot;[tool result: {getattr(message, &#x27;name&#x27;, &#x27;?&#x27;)}] {body}&quot;)
+            continue
+
+        text = message_text(message)
+        calls = getattr(message, &quot;tool_calls&quot;, None) or []
+        if calls:
+            text = (text + &quot; &quot; if text else &quot;&quot;) + &quot; &quot;.join(
+                f&quot;[called {call[&#x27;name&#x27;]}({json.dumps(call[&#x27;args&#x27;])[:120]})]&quot;
+                for call in calls
+            )
+        lines.append(f&quot;[{role}] {text}&quot;)
+    return &quot;\n&quot;.join(lines)</pre><p>Each tool result is cut to 400 characters and each call’s arguments to 120. This slows the growth of the planner’s input, but the planner can’t see anything past the cut.</p></section><section id="planner"><h2>planner_messages: the wide view</h2><p class="sub">Line 156</p><p>Gives the planner the full history as one block of text, with the newest message separated out so it is clear what to plan for.</p><pre>def planner_messages(state: dict) -&gt; list:
+    &quot;&quot;&quot;The planner sees the complete transcript once, without tool schemas.&quot;&quot;&quot;
+
+    history = state[&quot;messages&quot;][:-1]
+    current = message_text(state[&quot;messages&quot;][-1])
+    prompt = (
+        f&quot;Conversation so far:\n&quot;
+        f&quot;{render_transcript(history) or &#x27;(this is the first turn)&#x27;}\n\n&quot;
+        f&quot;User&#x27;s newest message:\n{current}&quot;
+    )
+    return [SystemMessage(PLANNER_PROMPT), HumanMessage(prompt)]</pre><p>The planner gets no tools, because its only job is to fill in the form.</p></section><section id="window"><h2>recent_turns and conversation_window: the narrow view</h2><p class="sub">Lines 39 and 52</p>
+<p>A <strong>turn</strong> starts at a user message and includes everything up to the next one. <code>recent_turns</code> cuts only at those points, so a tool result is never separated from the call that requested it.</p><pre>def recent_turns(messages: list, keep: int = 2) -&gt; list:
+    boundaries = [
+        index
+        for index, message in enumerate(messages)
+        if isinstance(message, HumanMessage)
+    ]
+    if not boundaries:
+        return list(messages)
+    start = boundaries[-keep] if len(boundaries) &gt;= keep else boundaries[0]
+    return list(messages[start:])</pre>
+<p><code>conversation_window</code> takes the last two turns, then removes tool calls and results from the older one. The current turn stays whole, because the model needs its own tool results to finish answering.</p><pre>def conversation_window(messages: list, keep: int = 2) -&gt; list:
+    window = recent_turns(messages, keep)
+    current = recent_turns(messages, 1)
+    older = window[: len(window) - len(current)]
+    kept = [
+        message
+        for message in older
+        if not isinstance(message, ToolMessage)
+        and not (getattr(message, &quot;tool_calls&quot;, None) or [])
+    ]
+    return kept + current</pre>
+<h3>Example: start of turn 3 in the captured S2 run</h3>
+<p>Nine messages are saved, and three are sent.</p>
+<div class="table"><table><thead><tr><th>Turn</th><th>Message</th><th>Sent?</th></tr></thead><tbody>
+<tr class="dropped"><td>1</td><td class="what">User message, tool call, tool result, answer</td><td>No: too old</td></tr>
+<tr><td>2</td><td>User message</td><td class="keep">Yes</td></tr>
+<tr class="dropped"><td>2</td><td class="what">Tool call: <code>search_hr_documents</code></td><td>No: old tool traffic</td></tr>
+<tr class="dropped"><td>2</td><td class="what">Tool result (1,168 characters)</td><td>No: old tool traffic</td></tr>
+<tr><td>2</td><td>Answer</td><td class="keep">Yes</td></tr>
+<tr><td>3</td><td>New user message</td><td class="keep">Yes</td></tr></tbody></table></div></section><section id="answer"><h2>render_plan and answer_messages: the final input</h2><p class="sub">Lines 169 and 185</p>
+<p><code>render_plan</code> turns the plan into a text block, and <code>answer_messages</code> adds it to the end of the system prompt, followed by the short window.</p><pre>def render_plan(plan: TurnPlan) -&gt; str:
+    &quot;&quot;&quot;Make the plan explicit at the beginning of the answer context.&quot;&quot;&quot;
+
+    def bullets(items: list[str]) -&gt; str:
+        return &quot;\n&quot;.join(f&quot;  - {item}&quot; for item in items) if items else &quot;  - (none)&quot;
+
+    return (
+        &quot;\n\n--- CONTEXT FOR THIS TURN ---\n&quot;
+        f&quot;User&#x27;s current intent: {plan.current_intent}\n&quot;
+        f&quot;Established facts you must use:\n{bullets(plan.relevant_facts)}\n&quot;
+        f&quot;Constraints still in force:\n{bullets(plan.relevant_constraints)}\n&quot;
+        &quot;--- END CONTEXT ---&quot;
+    )</pre><pre>def answer_messages(state: dict, plan: TurnPlan) -&gt; list:
+    &quot;&quot;&quot;The answer model sees the plan and only the last two complete turns.&quot;&quot;&quot;
+
+    return [
+        SystemMessage(ASSISTANT_PROMPT + render_plan(plan)),
+        *conversation_window(state[&quot;messages&quot;], keep=KEEP_VERBATIM_TURNS),
+    ]</pre>
+<h3>What the model reads</h3><p>This is the block produced by the captured plan for turn 1:</p>
+<pre>--- CONTEXT FOR THIS TURN ---
+User's current intent: employee_lookup
+Established facts you must use:
+  - 2026-08-01
+  - hybrid based in Israel
+Constraints still in force:
+  - Q3 SaaS freeze applies to anything this costs us
+--- END CONTEXT ---</pre>
+<p>This is how a rule from turn 1 can still reach the model at turn 10, long after the original message has left the window.</p></section>
+<section id="effect"><h2>Effect over a long session</h2>
+<p>Measured at the start of each turn in the captured 12-turn S2 run (<code>TRACES.md</code>):</p>
+<div class="table"><table><thead><tr><th class="num">Turn</th><th class="num">Messages saved</th><th class="num">Sent to answer model</th><th class="num">Planner input (est. tokens)</th></tr></thead><tbody>
+<tr><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">62</td></tr>
+<tr><td class="num">3</td><td class="num">9</td><td class="num">3</td><td class="num">493</td></tr>
+<tr><td class="num">6</td><td class="num">23</td><td class="num">3</td><td class="num">1,142</td></tr>
+<tr><td class="num">9</td><td class="num">34</td><td class="num">3</td><td class="num">1,497</td></tr>
+<tr><td class="num">12</td><td class="num">48</td><td class="num">3</td><td class="num">2,066</td></tr></tbody></table></div>
+<p>The answer model's history stays small, but the planner's input keeps growing. Tool calls within a turn add messages to the answer model's input as they happen.</p></section>
+<section id="limits"><h2>Limits to know about</h2><ul>
+<li><strong>A fact the planner misses may be lost.</strong> If it is older than two turns and not in the plan, the answer model can't see it, though it can call a tool to look it up again.</li>
+<li><strong>The plan is made once per turn.</strong> It isn't updated after tools return new information.</li>
+<li><strong>All ten tools are still offered</strong> on every answer call. Stage 2 addresses this.</li>
+<li><strong>Planner input grows without limit.</strong> Stage 3 addresses this with distilled memory.</li></ul></section>
+</main></body></html>

@@ -1,0 +1,14 @@
+# Every run drops a timestamped compare-*.json here, plus a latest*.json pointer.
+# Both are scratch: ignore them, so a re-run can never touch the curated files.
+#
+# The four tracked files below ARE the measurements behind ../../../RESULTS.md.
+# Do not overwrite or rename them without updating that document.
+#
+#   full-suite-run-1/2/3.json   three repeats of S1-S7 (50 turns, judges on).
+#                               RESULTS.md reports the MEDIAN of the three, with
+#                               the min-max as the range — so all three are needed.
+#   noise-curve-s6-s8.json      the later targeted S6-S8 round behind the
+#                               controlled-noise section.
+compare-*.json
+latest.json
+latest-targeted.json

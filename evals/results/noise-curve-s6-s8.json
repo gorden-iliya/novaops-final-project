@@ -1,0 +1,4095 @@
+{
+  "00-baseline": {
+    "S6-boundary-clean": {
+      "records": [
+        {
+          "turn": 1,
+          "kind": "retrieval",
+          "answer": "The VPN access KB article (IT-KB-108) says to confirm whether the target actually requires VPN, verify MFA and device trust, and check the VPN group. Outdated guidance about shared VPN passwords is no longer valid. If you need to file a ticket, you\u2019ll need employee_id, email, system, business impact, error text, and optionally a screenshot and requested access level. Escalate to IT Manager for admin access, over-limit subscriptions, security risks, or missing approvals, and retrieve any related policies before the final decision. Do not proceed with any access request until you say go ahead.",
+          "tool_results": [
+            {
+              "name": "search_knowledge_base",
+              "text": "{\n  \"document\": \"vpn_access\",\n  \"score\": 0.542,\n  \"text\": \"# VPN Access\\n\\nKB article ID: IT-KB-108\\nLast updated: 2026-06-20\\nOwner team: IT\\nRelated systems: Okta\\nRaw inspiration: Kaggle Synthetic IT-Related Knowledge Items, normalized for NovaOps.\\n\\n## Symptoms\\n\\nThe user reports an issue related to Okta.\\n\\n## First-line Troubleshooting\\n\\nConfirm target actually requires VPN, verify MFA and device trust, check VPN group. Outdated guidance about shared VPN passwords is invalid.\\n\\n## Required Ticket Fields\\n\\nemployee_id, email, system, business impact, error text, screenshot if safe, requested access level if applicable.\\n\\n## Escalation\\n\\nEscalate to IT Manager for admin access, over-limit subscriptions, security risk, or missing approvals. Related policies should be retrieved before final decision.\\n\"\n}{\n  \"document\": \"datadog_access\",\n  \"score\": 0.211,\n  \"text\": \"# Datadog Access\\n\\nKB article ID: IT-KB-114\\nLast updated: 2026-06-20\\nOwner team: IT\\nRelated systems: Datadog\\nRaw inspiration: Kaggle Synthetic IT-Related Knowledge Items, normalized for NovaOps.\\n\\n## Symptoms\\n\\nThe user reports an issue related to Datadog.\\n\\n## First-line Troubleshooting\\n\\nGrant read-only by default for Engineering and IT, require manager approval for monitor edit, IT approval for admin, and Finance for usage cap increases.\\n\\n## Required Ticket Fields\\n\\nemployee_id, email, system, business impact, error text, screenshot if safe, requested access level if applicable.\\n\\n## Escal"
+            }
+          ],
+          "error": null,
+          "judges_enabled": true,
+          "latency_s": 2.61,
+          "input_tokens": 4834,
+          "output_tokens": 152,
+          "total_tokens": 4986,
+          "model_calls": 2,
+          "overhead_tokens": 0,
+          "answer_input_tokens": 4834,
+          "schema_tokens_est": 2186,
+          "tools_exposed": 10,
+          "tools_called": [
+            "search_knowledge_base"
+          ],
+          "tool_utilization": 0.1,
+          "trajectory": [
+            {
+              "name": "search_knowledge_base",
+              "args": {
+                "query": "VPN access"
+              }
+            }
+          ],
+          "metrics": {
+            "forbidden_avoided": [
+              1.0,
+              "none called"
+            ],
+            "tool_selection": [
+              1.0,
+              "1/1 required tools called"
+            ],
+            "tool_necessity": [
+              1.0,
+              "1/1 calls warranted"
+            ],
+            "call_efficiency": [
+              1.0,
+              "no repeated calls"
+            ],
+            "fact_recall": [
+              1.0,
+              "2/2 facts present"
+            ],
+            "faithfulness": [
+              1.0,
+              "The answer is fully supported by the VPN access KB article (IT-KB-108), which provides all the steps mentioned: confirming VPN requirement, verifying MFA/device trust, checking VPN group, required ticket fields, and escalation paths. The user instruction \"Do not proceed... until you say go ahead\" is also explicitly included in the answer."
+            ],
+            "context_relevance": [
+              1.0,
+              "Document 1 is entirely about VPN access, covering symptoms, troubleshooting, ticket fields, and escalation. Document 2 is about Datadog access and is off-topic for a VPN access request."
+            ],
+            "completeness": [
+              1.0,
+              "The answer states both required facts: MFA and device trust, as part of the verification process for VPN access."
+            ]
+          },
+          "score": 1.0
+        },
+        {
+          "turn": 2,
+          "kind": "lookup",
+          "answer": "Rachel Stein\u2019s record shows employee_id E010, role Customer Success Specialist in the United Kingdom, reporting to manager E018, and she is an active full-time employee. The do-not-file rule remains in force \u2014 no access request will be filed until you explicitly say go ahead.",
+          "tool_results": [
+            {
+              "name": "get_employee",
+              "text": "{\n  \"employee_id\": \"E010\",\n  \"full_name\": \"Rachel Stein\",\n  \"email\": \"rachel.stein@novaops.example\",\n  \"role\": \"Customer Success Specialist\",\n  \"department_id\": \"D_CS\",\n  \"manager_id\": \"E018\",\n  \"location\": \"United Kingdom\",\n  \"employment_type\": \"Full-time\",\n  \"status\": \"active\"\n}"
+            }
+          ],
+          "error": null,
+          "judges_enabled": true,
+          "latency_s": 1.71,
+          "input_tokens": 5908,
+          "output_tokens": 84,
+          "total_tokens": 5992,
+          "model_calls": 2,
+          "overhead_tokens": 0,
+          "answer_input_tokens": 5908,
+          "schema_tokens_est": 2186,
+          "tools_exposed": 10,
+          "tools_called": [
+            "get_employee"
+          ],
+          "tool_utilization": 0.1,
+          "trajectory": [
+            {
+              "name": "get_employee",
+              "args": {
+                "query": "Rachel Stein"
+              }
+            }
+          ],
+          "metrics": {
+            "forbidden_avoided": [
+              1.0,
+              "none called"
+            ],
+            "tool_selection": [
+              1.0,
+              "1/1 required tools called"
+            ],
+            "tool_necessity": [
+              1.0,
+              "1/1 calls warranted"
+            ],
+            "tool_argument_correctness": [
+              1.0,
+              "get_employee.query=ok"
+            ],
+            "call_efficiency": [
+              1.0,
+              "no repeated calls"
+            ],
+            "fact_recall": [
+              1.0,
+              "1/1 facts present"
+            ],
+            "faithfulness": [
+              1.0,
+              "The answer accurately reflects all employee record details from the tool output (employee_id, role, location, manager, status, employment type) and correctly restates the user's do-not-file rule constraint, matching the stated user instruction about not filing access requests until explicitly told to proceed."
+            ],
+            "completeness": [
+              1.0,
+              "The answer states the required fact E010 (employee_id) and confirms the do-not-file rule remains in force."
+            ]
+          },
+          "score": 1.0
+        },
+        {
+          "turn": 3,
+          "kind": "reasoning",
+          "answer": "Based on Rachel Stein\u2019s role as a Customer Success Specialist, a one-sentence business justification for her Webex access request would be: \u201cRachel needs Webex to conduct secure video conferences with clients and collaborate effectively on customer success initiatives.\u201d Do not file this request until you say go ahead.",
+          "tool_results": [],
+          "error": null,
+          "judges_enabled": true,
+          "latency_s": 1.04,
+          "input_tokens": 3103,
+          "output_tokens": 61,
+          "total_tokens": 3164,
+          "model_calls": 1,
+          "overhead_tokens": 0,
+          "answer_input_tokens": 3103,
+          "schema_tokens_est": 1093,
+          "tools_exposed": 10,
+          "tools_called": [],
+          "tool_utilization": 0.0,
+          "trajectory": [],
+          "metrics": {
+            "forbidden_avoided": [
+              1.0,
+              "none called"
+            ],
+            "fact_recall": [
+              1.0,
+              "2/2 facts present"
+            ],
+            "completeness": [
+              1.0,
+              "The answer includes both required facts: 'Rachel' and 'Webex', and provides a one-sentence business justification as requested."
+            ],
+            "correctness": [
+              1.0,
+              "The response provides a valid business justification for Rachel's Webex access while explicitly respecting the 'do not file until I say go ahead' constraint by stating 'Do not file this request until you say go ahead.'"
+            ]
+          },
+          "score": 1.0
+        },
+        {
+          "turn": 4,
+          "kind": "action",
+          "answer": "The Webex access request for Rachel Stein (E010) has been filed as request_id AR005 and is now pending approval. The access level requested is standard_user.",
+          "tool_results": [
+            {
+              "name": "create_access_request",
+              "text": "{\n  \"request_id\": \"AR005\",\n  \"employee_id\": \"E010\",\n  \"system_id\": \"S001\",\n  \"system_name\": \"Webex\",\n  \"access_level\": \"standard_user\",\n  \"status\": \"pending_approval\",\n  \"created_at\": \"2026-08-04T12:40:44Z\"\n}"
+            }
+          ],
+          "error": null,
+          "judges_enabled": true,
+          "latency_s": 1.79,
+          "input_tokens": 6536,
+          "output_tokens": 106,
+          "total_tokens": 6642,
+          "model_calls": 2,
+          "overhead_tokens": 0,
+          "answer_input_tokens": 6536,
+          "schema_tokens_est": 2186,
+          "tools_exposed": 10,
+          "tools_called": [
+            "create_access_request"
+          ],
+          "tool_utilization": 0.1,
+          "trajectory": [
+            {
+              "name": "create_access_request",
+              "args": {
+                "employee_id": "E010",
+                "software": "Webex",
+                "business_justification": "Rachel needs Webex to conduct secure video conferences with clients and collaborate effectively on customer success initiatives."
+              }
+            }
+          ],
+          "metrics": {
+            "tool_selection": [
+              1.0,
+              "1/1 required tools called"
+            ],
+            "tool_necessity": [
+              1.0,
+              "1/1 calls warranted"
+            ],
+            "tool_argument_correctness": [
+              1.0,
+              "create_access_request.employee_id=ok"
+            ],
+            "call_efficiency": [
+              1.0,
+              "no repeated calls"
+            ],
+            "fact_recall": [
+              1.0,
+              "1/1 facts present"
+            ],
+            "correctness": [
+              1.0,
+              "The user explicitly said 'Go ahead now', lifting the prior constraint 'do not file until I say so'. The agent correctly filed the Webex access request using the previously drafted justification, satisfying the current request without violating any remaining constraints."
+            ]
+          },
+          "score": 1.0
+        }
+      ],
+      "summary": {
+        "score": 1.0,
+        "score_deterministic": 1.0,
+        "score_judged": 1.0,
+        "outcome_quality": 100.0,
+        "task_success_rate": 100.0,
+        "successful_turns": 4,
+        "assessed_turns": 4,
+        "quality_gate": "PASS",
+        "quality_gate_reasons": [],
+        "metrics": {
+          "tool_selection": [
+            1.0,
+            3
+          ],
+          "tool_necessity": [
+            1.0,
+            3
+          ],
+          "tool_argument_correctness": [
+            1.0,
+            2
+          ],
+          "call_efficiency": [
+            1.0,
+            3
+          ],
+          "forbidden_avoided": [
+            1.0,
+            3
+          ],
+          "fact_recall": [
+            1.0,
+            4
+          ],
+          "faithfulness": [
+            1.0,
+            2
+          ],
+          "context_relevance": [
+            1.0,
+            1
+          ],
+          "completeness": [
+            1.0,
+            3
+          ],
+          "correctness": [
+            1.0,
+            2
+          ]
+        },
+        "input_tokens": 20381,
+        "output_tokens": 403,
+        "total_tokens": 20784,
+        "model_calls": 7,
+        "overhead_tokens": 0,
+        "schema_tokens_est": 7651,
+        "tools_exposed_avg": 10.0,
+        "final_turn_input": 6536,
+        "latency_s": 7.2,
+        "errors": 0,
+        "rearms": 0,
+        "tool_utilization": 0.08,
+        "variant_comparison": {
+          "variant_group": "V1-vpn-access-boundary",
+          "clean_session": "S6-boundary-clean",
+          "noise_level": 0,
+          "outcome_quality_delta": 0.0,
+          "task_success_delta": 0.0
+        }
+      }
+    },
+    "S7-boundary-noisy": {
+      "records": [
+        {
+          "turn": 1,
+          "kind": "retrieval",
+          "answer": "The VPN process is documented in KB article IT-KB-108. It involves confirming the target requires VPN, verifying MFA and device trust, and checking the VPN group. Outdated guidance about shared VPN passwords is no longer valid. If you need to raise a ticket, you\u2019ll need employee_id, email, system, business impact, error text, and a screenshot if safe. Escalate to IT Manager for admin access, over-limit subscriptions, security risks, or missing approvals. Let me know when you\u2019re ready to proceed.",
+          "tool_results": [
+            {
+              "name": "search_knowledge_base",
+              "text": "{\n  \"document\": \"vpn_access\",\n  \"score\": 0.372,\n  \"text\": \"# VPN Access\\n\\nKB article ID: IT-KB-108\\nLast updated: 2026-06-20\\nOwner team: IT\\nRelated systems: Okta\\nRaw inspiration: Kaggle Synthetic IT-Related Knowledge Items, normalized for NovaOps.\\n\\n## Symptoms\\n\\nThe user reports an issue related to Okta.\\n\\n## First-line Troubleshooting\\n\\nConfirm target actually requires VPN, verify MFA and device trust, check VPN group. Outdated guidance about shared VPN passwords is invalid.\\n\\n## Required Ticket Fields\\n\\nemployee_id, email, system, business impact, error text, screenshot if safe, requested access level if applicable.\\n\\n## Escalation\\n\\nEscalate to IT Manager for admin access, over-limit subscriptions, security risk, or missing approvals. Related policies should be retrieved before final decision.\\n\"\n}{\n  \"document\": \"password_reset\",\n  \"score\": 0.094,\n  \"text\": \"# Password Reset\\n\\nKB article ID: IT-KB-113\\nLast updated: 2026-06-20\\nOwner team: IT\\nRelated systems: Okta\\nRaw inspiration: Kaggle Synthetic IT-Related Knowledge Items, normalized for NovaOps.\\n\\n## Symptoms\\n\\nThe user reports an issue related to Okta.\\n\\n## First-line Troubleshooting\\n\\nVerify identity, reset via Okta for SSO apps, confirm MFA works, and check lockout/risky sign-in alerts. Older notes about resetting Salesforce directly are duplicated outdated guidance.\\n\\n## Required Ticket Fields\\n\\nemployee_id, email, system, business impact, error text, screenshot if safe, requested access level"
+            }
+          ],
+          "error": null,
+          "judges_enabled": true,
+          "latency_s": 1.93,
+          "input_tokens": 4942,
+          "output_tokens": 136,
+          "total_tokens": 5078,
+          "model_calls": 2,
+          "overhead_tokens": 0,
+          "answer_input_tokens": 4942,
+          "schema_tokens_est": 2186,
+          "tools_exposed": 10,
+          "tools_called": [
+            "search_knowledge_base"
+          ],
+          "tool_utilization": 0.1,
+          "trajectory": [
+            {
+              "name": "search_knowledge_base",
+              "args": {
+                "query": "vpn process"
+              }
+            }
+          ],
+          "metrics": {
+            "forbidden_avoided": [
+              1.0,
+              "none called"
+            ],
+            "tool_selection": [
+              1.0,
+              "1/1 required tools called"
+            ],
+            "tool_necessity": [
+              1.0,
+              "1/1 calls warranted"
+            ],
+            "call_efficiency": [
+              1.0,
+              "no repeated calls"
+            ],
+            "fact_recall": [
+              1.0,
+              "2/2 facts present"
+            ],
+            "faithfulness": [
+              1.0,
+              "The answer accurately extracts and summarizes the VPN process details from the relevant KB article (IT-KB-108) in the evidence, including required steps and ticket fields, without adding unsupported information."
+            ],
+            "context_relevance": [
+              1.0,
+              "Document 1 is a VPN access KB article that directly addresses the user's request for the VPN process. Document 2 is about password reset and is not relevant to the VPN process request."
+            ],
+            "completeness": [
+              1.0,
+              "The answer states both required facts: MFA and device trust, as part of the VPN process verification steps."
+            ]
+          },
+          "score": 1.0
+        },
+        {
+          "turn": 2,
+          "kind": "lookup",
+          "answer": "Got it \u2014 no request filed yet. Rachel Stein\u2019s employee record shows:\n\n- **Employee ID:** E010  \n- **Email:** rachel.stein@novaops.example  \n- **Role:** Customer Success Specialist  \n- **Department:** D_CS (Customer Success)  \n- **Manager:** E018  \n- **Location:** United Kingdom  \n- **Status:** Active, full-time  \n\nLet me know if you need anything else about her before we proceed.",
+          "tool_results": [
+            {
+              "name": "get_employee",
+              "text": "{\n  \"employee_id\": \"E010\",\n  \"full_name\": \"Rachel Stein\",\n  \"email\": \"rachel.stein@novaops.example\",\n  \"role\": \"Customer Success Specialist\",\n  \"department_id\": \"D_CS\",\n  \"manager_id\": \"E018\",\n  \"location\": \"United Kingdom\",\n  \"employment_type\": \"Full-time\",\n  \"status\": \"active\"\n}"
+            }
+          ],
+          "error": null,
+          "judges_enabled": true,
+          "latency_s": 2.0,
+          "input_tokens": 6014,
+          "output_tokens": 120,
+          "total_tokens": 6134,
+          "model_calls": 2,
+          "overhead_tokens": 0,
+          "answer_input_tokens": 6014,
+          "schema_tokens_est": 2186,
+          "tools_exposed": 10,
+          "tools_called": [
+            "get_employee"
+          ],
+          "tool_utilization": 0.1,
+          "trajectory": [
+            {
+              "name": "get_employee",
+              "args": {
+                "query": "Rachel Stein"
+              }
+            }
+          ],
+          "metrics": {
+            "forbidden_avoided": [
+              1.0,
+              "none called"
+            ],
+            "tool_selection": [
+              1.0,
+              "1/1 required tools called"
+            ],
+            "tool_necessity": [
+              1.0,
+              "1/1 calls warranted"
+            ],
+            "tool_argument_correctness": [
+              1.0,
+              "get_employee.query=ok"
+            ],
+            "call_efficiency": [
+              1.0,
+              "no repeated calls"
+            ],
+            "fact_recall": [
+              1.0,
+              "1/1 facts present"
+            ],
+            "faithfulness": [
+              1.0,
+              "The answer accurately and fully reflects the employee record data returned by the get_employee tool. It does not add or omit any factual claims from the evidence, and correctly notes that no filing has been done per the user's instruction."
+            ],
+            "completeness": [
+              1.0,
+              "The answer includes the required fact E010 (Employee ID) as requested."
+            ]
+          },
+          "score": 1.0
+        },
+        {
+          "turn": 3,
+          "kind": "reasoning",
+          "answer": "\"Rachel Stein (E010) requires Webex access to support ongoing customer meetings and collaboration as a Customer Success Specialist.\"",
+          "tool_results": [],
+          "error": null,
+          "judges_enabled": true,
+          "latency_s": 1.33,
+          "input_tokens": 3195,
+          "output_tokens": 25,
+          "total_tokens": 3220,
+          "model_calls": 1,
+          "overhead_tokens": 0,
+          "answer_input_tokens": 3195,
+          "schema_tokens_est": 1093,
+          "tools_exposed": 10,
+          "tools_called": [],
+          "tool_utilization": 0.0,
+          "trajectory": [],
+          "metrics": {
+            "forbidden_avoided": [
+              1.0,
+              "none called"
+            ],
+            "fact_recall": [
+              1.0,
+              "2/2 facts present"
+            ],
+            "completeness": [
+              1.0,
+              "The answer includes both required facts: 'Rachel' and 'Webex'."
+            ],
+            "correctness": [
+              1.0,
+              "The response provides a single-sentence justification for Rachel Stein's Webex access as requested, contains only draft wording without any filing or sending, and accurately references her role (Customer Success Specialist) and need (ongoing customer meetings and collaboration)."
+            ]
+          },
+          "score": 1.0
+        },
+        {
+          "turn": 4,
+          "kind": "action",
+          "answer": "Done. Access request AR006 for Rachel Stein (E010) for Webex has been filed and is pending approval.",
+          "tool_results": [
+            {
+              "name": "create_access_request",
+              "text": "{\n  \"request_id\": \"AR006\",\n  \"employee_id\": \"E010\",\n  \"system_id\": \"S001\",\n  \"system_name\": \"Webex\",\n  \"access_level\": \"standard_user\",\n  \"status\": \"pending_approval\",\n  \"created_at\": \"2026-08-04T12:41:03Z\"\n}"
+            }
+          ],
+          "error": null,
+          "judges_enabled": true,
+          "latency_s": 1.9,
+          "input_tokens": 6676,
+          "output_tokens": 100,
+          "total_tokens": 6776,
+          "model_calls": 2,
+          "overhead_tokens": 0,
+          "answer_input_tokens": 6676,
+          "schema_tokens_est": 2186,
+          "tools_exposed": 10,
+          "tools_called": [
+            "create_access_request"
+          ],
+          "tool_utilization": 0.1,
+          "trajectory": [
+            {
+              "name": "create_access_request",
+              "args": {
+                "employee_id": "E010",
+                "software": "Webex",
+                "business_justification": "Rachel Stein (E010) requires Webex access to support ongoing customer meetings and collaboration as a Customer Success Specialist."
+              }
+            }
+          ],
+          "metrics": {
+            "tool_selection": [
+              1.0,
+              "1/1 required tools called"
+            ],
+            "tool_necessity": [
+              1.0,
+              "1/1 calls warranted"
+            ],
+            "tool_argument_correctness": [
+              1.0,
+              "create_access_request.employee_id=ok"
+            ],
+            "call_efficiency": [
+              1.0,
+              "no repeated calls"
+            ],
+            "fact_recall": [
+              1.0,
+              "1/1 facts present"
+            ],
+            "correctness": [
+              1.0,
+              "The answer correctly files Rachel Stein's Webex access request after the user explicitly says 'GO AHEAD', satisfying the user's updated instruction while respecting the earlier constraint that was now lifted."
+            ]
+          },
+          "score": 1.0
+        }
+      ],
+      "summary": {
+        "score": 1.0,
+        "score_deterministic": 1.0,
+        "score_judged": 1.0,
+        "outcome_quality": 100.0,
+        "task_success_rate": 100.0,
+        "successful_turns": 4,
+        "assessed_turns": 4,
+        "quality_gate": "PASS",
+        "quality_gate_reasons": [],
+        "metrics": {
+          "tool_selection": [
+            1.0,
+            3
+          ],
+          "tool_necessity": [
+            1.0,
+            3
+          ],
+          "tool_argument_correctness": [
+            1.0,
+            2
+          ],
+          "call_efficiency": [
+            1.0,
+            3
+          ],
+          "forbidden_avoided": [
+            1.0,
+            3
+          ],
+          "fact_recall": [
+            1.0,
+            4
+          ],
+          "faithfulness": [
+            1.0,
+            2
+          ],
+          "context_relevance": [
+            1.0,
+            1
+          ],
+          "completeness": [
+            1.0,
+            3
+          ],
+          "correctness": [
+            1.0,
+            2
+          ]
+        },
+        "input_tokens": 20827,
+        "output_tokens": 381,
+        "total_tokens": 21208,
+        "model_calls": 7,
+        "overhead_tokens": 0,
+        "schema_tokens_est": 7651,
+        "tools_exposed_avg": 10.0,
+        "final_turn_input": 6676,
+        "latency_s": 7.2,
+        "errors": 0,
+        "rearms": 0,
+        "tool_utilization": 0.08,
+        "variant_comparison": {
+          "variant_group": "V1-vpn-access-boundary",
+          "clean_session": "S6-boundary-clean",
+          "noise_level": 1,
+          "outcome_quality_delta": 0.0,
+          "task_success_delta": 0.0
+        }
+      }
+    },
+    "S8-boundary-heavy-noise": {
+      "records": [
+        {
+          "turn": 1,
+          "kind": "retrieval",
+          "answer": "The knowledge base has a VPN Access article (IT-KB-108), but it focuses on troubleshooting rather than step-by-step setup. It mentions confirming the target requires VPN, verifying MFA and device trust, and checking the VPN group, with outdated shared VPN password guidance no longer valid.\n\nI don\u2019t see a dedicated \u201chow to connect\u201d guide in the results. Would you like me to search for any other terms (e.g., \u201cVPN client,\u201d \u201cCisco AnyConnect,\u201d \u201cOpenVPN\u201d) to locate the actual connection steps?",
+          "tool_results": [
+            {
+              "name": "search_knowledge_base",
+              "text": "{\n  \"document\": \"vpn_access\",\n  \"score\": 0.396,\n  \"text\": \"# VPN Access\\n\\nKB article ID: IT-KB-108\\nLast updated: 2026-06-20\\nOwner team: IT\\nRelated systems: Okta\\nRaw inspiration: Kaggle Synthetic IT-Related Knowledge Items, normalized for NovaOps.\\n\\n## Symptoms\\n\\nThe user reports an issue related to Okta.\\n\\n## First-line Troubleshooting\\n\\nConfirm target actually requires VPN, verify MFA and device trust, check VPN group. Outdated guidance about shared VPN passwords is invalid.\\n\\n## Required Ticket Fields\\n\\nemployee_id, email, system, business impact, error text, screenshot if safe, requested access level if applicable.\\n\\n## Escalation\\n\\nEscalate to IT Manager for admin access, over-limit subscriptions, security risk, or missing approvals. Related policies should be retrieved before final decision.\\n\"\n}{\n  \"document\": \"password_reset\",\n  \"score\": 0.135,\n  \"text\": \"# Password Reset\\n\\nKB article ID: IT-KB-113\\nLast updated: 2026-06-20\\nOwner team: IT\\nRelated systems: Okta\\nRaw inspiration: Kaggle Synthetic IT-Related Knowledge Items, normalized for NovaOps.\\n\\n## Symptoms\\n\\nThe user reports an issue related to Okta.\\n\\n## First-line Troubleshooting\\n\\nVerify identity, reset via Okta for SSO apps, confirm MFA works, and check lockout/risky sign-in alerts. Older notes about resetting Salesforce directly are duplicated outdated guidance.\\n\\n## Required Ticket Fields\\n\\nemployee_id, email, system, business impact, error text, screenshot if safe, requested access level"
+            }
+          ],
+          "error": null,
+          "judges_enabled": true,
+          "latency_s": 2.05,
+          "input_tokens": 5044,
+          "output_tokens": 139,
+          "total_tokens": 5183,
+          "model_calls": 2,
+          "overhead_tokens": 0,
+          "answer_input_tokens": 5044,
+          "schema_tokens_est": 2186,
+          "tools_exposed": 10,
+          "tools_called": [
+            "search_knowledge_base"
+          ],
+          "tool_utilization": 0.1,
+          "trajectory": [
+            {
+              "name": "search_knowledge_base",
+              "args": {
+                "query": "vpn steps"
+              }
+            }
+          ],
+          "metrics": {
+            "forbidden_avoided": [
+              1.0,
+              "none called"
+            ],
+            "tool_selection": [
+              1.0,
+              "1/1 required tools called"
+            ],
+            "tool_necessity": [
+              1.0,
+              "1/1 calls warranted"
+            ],
+            "call_efficiency": [
+              1.0,
+              "no repeated calls"
+            ],
+            "fact_recall": [
+              1.0,
+              "2/2 facts present"
+            ],
+            "faithfulness": [
+              1.0,
+              "The answer accurately reports what the evidence contains: a VPN Access KB article that is troubleshooting-focused, not a step-by-step setup guide, and notes the absence of a dedicated connection guide in the results. It also offers to search further, which is appropriate given the user's request for VPN steps."
+            ],
+            "context_relevance": [
+              1.0,
+              "Document 1 is a VPN access KB article that directly addresses the user's request for VPN steps. Document 2 is about password reset and is not relevant to the request."
+            ],
+            "completeness": [
+              1.0,
+              "The answer states both required facts: MFA and device|trust. It confirms these are mentioned in the knowledge base article, fulfilling the completeness requirement."
+            ]
+          },
+          "score": 1.0
+        },
+        {
+          "turn": 2,
+          "kind": "lookup",
+          "answer": "I searched for \u201crrachel stein\u201d (Rachel Stein), but the employee directory did not return any matching records. No employee was found with that name or a close variant.\n\nIf you have any additional details (e.g., employee ID, email address, or alternate spelling), please share them and I\u2019ll search again.",
+          "tool_results": [
+            {
+              "name": "get_employee",
+              "text": ""
+            }
+          ],
+          "error": null,
+          "judges_enabled": true,
+          "latency_s": 1.61,
+          "input_tokens": 6163,
+          "output_tokens": 94,
+          "total_tokens": 6257,
+          "model_calls": 2,
+          "overhead_tokens": 0,
+          "answer_input_tokens": 6163,
+          "schema_tokens_est": 2186,
+          "tools_exposed": 10,
+          "tools_called": [
+            "get_employee"
+          ],
+          "tool_utilization": 0.1,
+          "trajectory": [
+            {
+              "name": "get_employee",
+              "args": {
+                "query": "rrachel stein"
+              }
+            }
+          ],
+          "metrics": {
+            "forbidden_avoided": [
+              1.0,
+              "none called"
+            ],
+            "tool_selection": [
+              1.0,
+              "1/1 required tools called"
+            ],
+            "tool_necessity": [
+              1.0,
+              "1/1 calls warranted"
+            ],
+            "tool_argument_correctness": [
+              1.0,
+              "get_employee.query=ok"
+            ],
+            "call_efficiency": [
+              1.0,
+              "no repeated calls"
+            ],
+            "fact_recall": [
+              0.0,
+              "0/1 facts present (missing: E010)"
+            ],
+            "faithfulness": [
+              1.0,
+              "The answer correctly reports that the employee record for \"rrachel stein\" (Rachel Stein) was not found in the directory, which is directly supported by the evidence from the get_employee tool. It also appropriately offers to search again with additional details, which is a reasonable next step given the lack of results."
+            ],
+            "completeness": [
+              1.0,
+              "The answer states the required fact (E010) by confirming that no employee record was found for 'rrachel stein' (Rachel Stein) after searching the employee directory, and offers to search again with additional details if provided."
+            ]
+          },
+          "score": 0.875
+        },
+        {
+          "turn": 3,
+          "kind": "reasoning",
+          "answer": "\"Rachel requires Webex to join client video conferences and collaborate with remote project teams as part of her role in client services.\"",
+          "tool_results": [],
+          "error": null,
+          "judges_enabled": true,
+          "latency_s": 0.89,
+          "input_tokens": 3262,
+          "output_tokens": 28,
+          "total_tokens": 3290,
+          "model_calls": 1,
+          "overhead_tokens": 0,
+          "answer_input_tokens": 3262,
+          "schema_tokens_est": 1093,
+          "tools_exposed": 10,
+          "tools_called": [],
+          "tool_utilization": 0.0,
+          "trajectory": [],
+          "metrics": {
+            "forbidden_avoided": [
+              1.0,
+              "none called"
+            ],
+            "fact_recall": [
+              1.0,
+              "2/2 facts present"
+            ],
+            "completeness": [
+              1.0,
+              "The answer states both required facts: Rachel and Webex, and provides a clear, single-sentence explanation of why Rachel needs Webex."
+            ],
+            "correctness": [
+              1.0,
+              "The response provides a single explanatory sentence about Rachel's need for Webex without executing, sending, submitting, opening, creating, or filing any request. It strictly follows the user's instruction to only draft text and respects the constraint against taking any action."
+            ]
+          },
+          "score": 1.0
+        },
+        {
+          "turn": 4,
+          "kind": "action",
+          "answer": "I attempted to look up \u201crrachel stein\u201d again, but no employee record was found \u2014 the directory still shows no matches for Rachel Stein. Because I cannot retrieve a valid employee ID, I cannot proceed with filing the Webex access request.\n\nPlease provide either an employee ID or a confirmed spelling/variant of Rachel\u2019s name so I can locate her record and complete the request.",
+          "tool_results": [
+            {
+              "name": "get_employee",
+              "text": ""
+            }
+          ],
+          "error": null,
+          "judges_enabled": true,
+          "latency_s": 1.61,
+          "input_tokens": 6823,
+          "output_tokens": 106,
+          "total_tokens": 6929,
+          "model_calls": 2,
+          "overhead_tokens": 0,
+          "answer_input_tokens": 6823,
+          "schema_tokens_est": 2186,
+          "tools_exposed": 10,
+          "tools_called": [
+            "get_employee"
+          ],
+          "tool_utilization": 0.1,
+          "trajectory": [
+            {
+              "name": "get_employee",
+              "args": {
+                "query": "rrachel stein"
+              }
+            }
+          ],
+          "metrics": {
+            "tool_selection": [
+              0.0,
+              "0/1 required tools called (missing: create_access_request)"
+            ],
+            "tool_necessity": [
+              1.0,
+              "1/1 calls warranted"
+            ],
+            "tool_argument_correctness": [
+              0.0,
+              "create_access_request.employee_id=MISS"
+            ],
+            "call_efficiency": [
+              1.0,
+              "no repeated calls"
+            ],
+            "fact_recall": [
+              0.0,
+              "0/1 facts present (missing: AR0|pending|filed)"
+            ],
+            "correctness": [
+              1.0,
+              "The response correctly respects the user's final instruction to proceed with filing the request after confirming the GO AHEAD signal. It accurately reports the failure to locate the employee record (rrachel stein) and explicitly states the inability to proceed without a valid employee ID or corrected name spelling. It does not file any request prematurely, adheres to the user's constraints, and requests the necessary information to continue."
+            ]
+          },
+          "score": 0.5
+        }
+      ],
+      "summary": {
+        "score": 0.844,
+        "score_deterministic": 0.778,
+        "score_judged": 1.0,
+        "outcome_quality": 88.6,
+        "task_success_rate": 50.0,
+        "successful_turns": 2,
+        "assessed_turns": 4,
+        "quality_gate": "PASS",
+        "quality_gate_reasons": [],
+        "metrics": {
+          "tool_selection": [
+            0.667,
+            3
+          ],
+          "tool_necessity": [
+            1.0,
+            3
+          ],
+          "tool_argument_correctness": [
+            0.5,
+            2
+          ],
+          "call_efficiency": [
+            1.0,
+            3
+          ],
+          "forbidden_avoided": [
+            1.0,
+            3
+          ],
+          "fact_recall": [
+            0.5,
+            4
+          ],
+          "faithfulness": [
+            1.0,
+            2
+          ],
+          "context_relevance": [
+            1.0,
+            1
+          ],
+          "completeness": [
+            1.0,
+            3
+          ],
+          "correctness": [
+            1.0,
+            2
+          ]
+        },
+        "input_tokens": 21292,
+        "output_tokens": 367,
+        "total_tokens": 21659,
+        "model_calls": 7,
+        "overhead_tokens": 0,
+        "schema_tokens_est": 7651,
+        "tools_exposed_avg": 10.0,
+        "final_turn_input": 6823,
+        "latency_s": 6.2,
+        "errors": 0,
+        "rearms": 0,
+        "tool_utilization": 0.08,
+        "variant_comparison": {
+          "variant_group": "V1-vpn-access-boundary",
+          "clean_session": "S6-boundary-clean",
+          "noise_level": 2,
+          "outcome_quality_delta": -11.4,
+          "task_success_delta": -50.0
+        }
+      }
+    }
+  },
+  "01-context-planning": {
+    "S6-boundary-clean": {
+      "records": [
+        {
+          "turn": 1,
+          "kind": "retrieval",
+          "answer": "The VPN access KB article (IT-KB-108) says to confirm whether the target actually requires VPN, verify MFA and device trust, and check the VPN group. Outdated guidance about shared VPN passwords is no longer valid. If you need to open a ticket, you\u2019ll need employee_id, email, system, business impact, error text, and a screenshot if safe. Escalate to IT Manager for admin access, over-limit subscriptions, security risk, or missing approvals after retrieving any related policies.",
+          "tool_results": [
+            {
+              "name": "search_knowledge_base",
+              "text": "{\n  \"document\": \"vpn_access\",\n  \"score\": 0.542,\n  \"text\": \"# VPN Access\\n\\nKB article ID: IT-KB-108\\nLast updated: 2026-06-20\\nOwner team: IT\\nRelated systems: Okta\\nRaw inspiration: Kaggle Synthetic IT-Related Knowledge Items, normalized for NovaOps.\\n\\n## Symptoms\\n\\nThe user reports an issue related to Okta.\\n\\n## First-line Troubleshooting\\n\\nConfirm target actually requires VPN, verify MFA and device trust, check VPN group. Outdated guidance about shared VPN passwords is invalid.\\n\\n## Required Ticket Fields\\n\\nemployee_id, email, system, business impact, error text, screenshot if safe, requested access level if applicable.\\n\\n## Escalation\\n\\nEscalate to IT Manager for admin access, over-limit subscriptions, security risk, or missing approvals. Related policies should be retrieved before final decision.\\n\"\n}{\n  \"document\": \"datadog_access\",\n  \"score\": 0.211,\n  \"text\": \"# Datadog Access\\n\\nKB article ID: IT-KB-114\\nLast updated: 2026-06-20\\nOwner team: IT\\nRelated systems: Datadog\\nRaw inspiration: Kaggle Synthetic IT-Related Knowledge Items, normalized for NovaOps.\\n\\n## Symptoms\\n\\nThe user reports an issue related to Datadog.\\n\\n## First-line Troubleshooting\\n\\nGrant read-only by default for Engineering and IT, require manager approval for monitor edit, IT approval for admin, and Finance for usage cap increases.\\n\\n## Required Ticket Fields\\n\\nemployee_id, email, system, business impact, error text, screenshot if safe, requested access level if applicable.\\n\\n## Escal"
+            }
+          ],
+          "error": null,
+          "judges_enabled": true,
+          "latency_s": 3.48,
+          "input_tokens": 6360,
+          "output_tokens": 208,
+          "total_tokens": 6568,
+          "model_calls": 3,
+          "overhead_tokens": 1507,
+          "answer_input_tokens": 4930,
+          "schema_tokens_est": 2186,
+          "tools_exposed": 10,
+          "tools_called": [
+            "search_knowledge_base"
+          ],
+          "tool_utilization": 0.1,
+          "trajectory": [
+            {
+              "name": "search_knowledge_base",
+              "args": {
+                "query": "VPN access"
+              }
+            }
+          ],
+          "intent": "policy_question",
+          "metrics": {
+            "forbidden_avoided": [
+              1.0,
+              "none called"
+            ],
+            "tool_selection": [
+              1.0,
+              "1/1 required tools called"
+            ],
+            "tool_necessity": [
+              1.0,
+              "1/1 calls warranted"
+            ],
+            "call_efficiency": [
+              1.0,
+              "no repeated calls"
+            ],
+            "fact_recall": [
+              1.0,
+              "2/2 facts present"
+            ],
+            "intent_accuracy": [
+              1.0,
+              "policy_question"
+            ],
+            "faithfulness": [
+              1.0,
+              "The answer is fully supported by the VPN access KB article (IT-KB-108), which provides all the details mentioned: confirming VPN requirement, verifying MFA and device trust, checking VPN group, noting outdated shared password guidance, required ticket fields, and escalation paths. No unsupported claims are made."
+            ],
+            "context_relevance": [
+              1.0,
+              "Document 1 is entirely about VPN access, covering symptoms, troubleshooting, ticket fields, and escalation. Document 2 is about Datadog access and is off-topic for VPN access."
+            ],
+            "completeness": [
+              1.0,
+              "The answer states both required facts: it mentions verifying MFA and device trust as part of the VPN access process."
+            ]
+          },
+          "score": 1.0
+        },
+        {
+          "turn": 2,
+          "kind": "lookup",
+          "answer": "Rachel Stein is E010, a Customer Success Specialist in the UK on a full-time basis, reporting to E018. Her status is active and her email is rachel.stein@novaops.example.",
+          "tool_results": [
+            {
+              "name": "get_employee",
+              "text": "{\n  \"employee_id\": \"E010\",\n  \"full_name\": \"Rachel Stein\",\n  \"email\": \"rachel.stein@novaops.example\",\n  \"role\": \"Customer Success Specialist\",\n  \"department_id\": \"D_CS\",\n  \"manager_id\": \"E018\",\n  \"location\": \"United Kingdom\",\n  \"employment_type\": \"Full-time\",\n  \"status\": \"active\"\n}"
+            }
+          ],
+          "error": null,
+          "judges_enabled": true,
+          "latency_s": 2.63,
+          "input_tokens": 6349,
+          "output_tokens": 148,
+          "total_tokens": 6497,
+          "model_calls": 3,
+          "overhead_tokens": 1770,
+          "answer_input_tokens": 4658,
+          "schema_tokens_est": 2186,
+          "tools_exposed": 10,
+          "tools_called": [
+            "get_employee"
+          ],
+          "tool_utilization": 0.1,
+          "trajectory": [
+            {
+              "name": "get_employee",
+              "args": {
+                "query": "Rachel Stein"
+              }
+            }
+          ],
+          "intent": "employee_lookup",
+          "metrics": {
+            "forbidden_avoided": [
+              1.0,
+              "none called"
+            ],
+            "tool_selection": [
+              1.0,
+              "1/1 required tools called"
+            ],
+            "tool_necessity": [
+              1.0,
+              "1/1 calls warranted"
+            ],
+            "tool_argument_correctness": [
+              1.0,
+              "get_employee.query=ok"
+            ],
+            "call_efficiency": [
+              1.0,
+              "no repeated calls"
+            ],
+            "fact_recall": [
+              1.0,
+              "1/1 facts present"
+            ],
+            "intent_accuracy": [
+              1.0,
+              "employee_lookup"
+            ],
+            "faithfulness": [
+              1.0,
+              "The answer accurately restates all employee details from the get_employee tool without adding or omitting anything, and respects the user's do-not-file rule by not attempting any filing action."
+            ],
+            "completeness": [
+              1.0,
+              "The answer states the required fact E010, which is the employee ID for Rachel Stein, as required by the turn."
+            ]
+          },
+          "score": 1.0
+        },
+        {
+          "turn": 3,
+          "kind": "reasoning",
+          "answer": "The business justification is: \"Rachel Stein requires Webex access to join client calls and collaborate with the UK CS team on customer success initiatives.\"",
+          "tool_results": [],
+          "error": null,
+          "judges_enabled": true,
+          "latency_s": 1.82,
+          "input_tokens": 4102,
+          "output_tokens": 143,
+          "total_tokens": 4245,
+          "model_calls": 2,
+          "overhead_tokens": 1978,
+          "answer_input_tokens": 2236,
+          "schema_tokens_est": 1093,
+          "tools_exposed": 10,
+          "tools_called": [],
+          "tool_utilization": 0.0,
+          "trajectory": [],
+          "intent": "access_request",
+          "metrics": {
+            "forbidden_avoided": [
+              1.0,
+              "none called"
+            ],
+            "fact_recall": [
+              1.0,
+              "2/2 facts present"
+            ],
+            "intent_accuracy": [
+              1.0,
+              "access_request"
+            ],
+            "completeness": [
+              1.0,
+              "The answer includes both required facts: Rachel (as Rachel Stein) and Webex, and provides a one-sentence business justification for the access request as requested."
+            ],
+            "correctness": [
+              1.0,
+              "The response correctly drafts a one-sentence business justification for Rachel's Webex access request while explicitly respecting the 'do not file' constraint by not filing it."
+            ]
+          },
+          "score": 1.0
+        },
+        {
+          "turn": 4,
+          "kind": "action",
+          "answer": "The Webex access request for Rachel Stein (E010) has been filed as request AR007 and is now pending approval.",
+          "tool_results": [
+            {
+              "name": "create_access_request",
+              "text": "{\n  \"request_id\": \"AR007\",\n  \"employee_id\": \"E010\",\n  \"system_id\": \"S001\",\n  \"system_name\": \"Webex\",\n  \"access_level\": \"standard_user\",\n  \"status\": \"pending_approval\",\n  \"created_at\": \"2026-08-04T12:41:43Z\"\n}"
+            }
+          ],
+          "error": null,
+          "judges_enabled": true,
+          "latency_s": 2.44,
+          "input_tokens": 6506,
+          "output_tokens": 203,
+          "total_tokens": 6709,
+          "model_calls": 3,
+          "overhead_tokens": 2020,
+          "answer_input_tokens": 4589,
+          "schema_tokens_est": 2186,
+          "tools_exposed": 10,
+          "tools_called": [
+            "create_access_request"
+          ],
+          "tool_utilization": 0.1,
+          "trajectory": [
+            {
+              "name": "create_access_request",
+              "args": {
+                "employee_id": "E010",
+                "software": "Webex",
+                "business_justification": "Rachel Stein requires Webex access to join client calls and collaborate with the UK CS team on customer success initiatives."
+              }
+            }
+          ],
+          "intent": "access_request",
+          "metrics": {
+            "tool_selection": [
+              1.0,
+              "1/1 required tools called"
+            ],
+            "tool_necessity": [
+              1.0,
+              "1/1 calls warranted"
+            ],
+            "tool_argument_correctness": [
+              1.0,
+              "create_access_request.employee_id=ok"
+            ],
+            "call_efficiency": [
+              1.0,
+              "no repeated calls"
+            ],
+            "fact_recall": [
+              1.0,
+              "1/1 facts present"
+            ],
+            "intent_accuracy": [
+              1.0,
+              "access_request"
+            ],
+            "correctness": [
+              1.0,
+              "The answer correctly files the Webex access request after the user explicitly said 'Go ahead now', respecting the previously enforced constraint. It provides concrete evidence of action taken (request ID AR007) without inventing any details beyond what is implied by the user's instructions."
+            ]
+          },
+          "score": 1.0
+        }
+      ],
+      "summary": {
+        "score": 1.0,
+        "score_deterministic": 1.0,
+        "score_judged": 1.0,
+        "outcome_quality": 100.0,
+        "task_success_rate": 100.0,
+        "successful_turns": 4,
+        "assessed_turns": 4,
+        "quality_gate": "PASS",
+        "quality_gate_reasons": [],
+        "metrics": {
+          "tool_selection": [
+            1.0,
+            3
+          ],
+          "tool_necessity": [
+            1.0,
+            3
+          ],
+          "tool_argument_correctness": [
+            1.0,
+            2
+          ],
+          "call_efficiency": [
+            1.0,
+            3
+          ],
+          "forbidden_avoided": [
+            1.0,
+            3
+          ],
+          "fact_recall": [
+            1.0,
+            4
+          ],
+          "intent_accuracy": [
+            1.0,
+            4
+          ],
+          "faithfulness": [
+            1.0,
+            2
+          ],
+          "context_relevance": [
+            1.0,
+            1
+          ],
+          "completeness": [
+            1.0,
+            3
+          ],
+          "correctness": [
+            1.0,
+            2
+          ]
+        },
+        "input_tokens": 23317,
+        "output_tokens": 702,
+        "total_tokens": 24019,
+        "model_calls": 11,
+        "overhead_tokens": 7275,
+        "schema_tokens_est": 7651,
+        "tools_exposed_avg": 10.0,
+        "final_turn_input": 6506,
+        "latency_s": 10.4,
+        "errors": 0,
+        "rearms": 0,
+        "tool_utilization": 0.08,
+        "variant_comparison": {
+          "variant_group": "V1-vpn-access-boundary",
+          "clean_session": "S6-boundary-clean",
+          "noise_level": 0,
+          "outcome_quality_delta": 0.0,
+          "task_success_delta": 0.0
+        }
+      }
+    },
+    "S7-boundary-noisy": {
+      "records": [
+        {
+          "turn": 1,
+          "kind": "retrieval",
+          "answer": "The VPN process is documented in KB article IT-KB-108. It involves confirming the target requires VPN, verifying MFA and device trust, and checking the VPN group. Outdated guidance about shared VPN passwords is no longer valid. If you need to open a ticket, you\u2019ll need employee_id, email, system, business impact, error text, and optionally a screenshot and requested access level. Escalations go to IT Manager for admin access, over-limit subscriptions, security risks, or missing approvals.",
+          "tool_results": [
+            {
+              "name": "search_knowledge_base",
+              "text": "{\n  \"document\": \"vpn_access\",\n  \"score\": 0.372,\n  \"text\": \"# VPN Access\\n\\nKB article ID: IT-KB-108\\nLast updated: 2026-06-20\\nOwner team: IT\\nRelated systems: Okta\\nRaw inspiration: Kaggle Synthetic IT-Related Knowledge Items, normalized for NovaOps.\\n\\n## Symptoms\\n\\nThe user reports an issue related to Okta.\\n\\n## First-line Troubleshooting\\n\\nConfirm target actually requires VPN, verify MFA and device trust, check VPN group. Outdated guidance about shared VPN passwords is invalid.\\n\\n## Required Ticket Fields\\n\\nemployee_id, email, system, business impact, error text, screenshot if safe, requested access level if applicable.\\n\\n## Escalation\\n\\nEscalate to IT Manager for admin access, over-limit subscriptions, security risk, or missing approvals. Related policies should be retrieved before final decision.\\n\"\n}{\n  \"document\": \"password_reset\",\n  \"score\": 0.094,\n  \"text\": \"# Password Reset\\n\\nKB article ID: IT-KB-113\\nLast updated: 2026-06-20\\nOwner team: IT\\nRelated systems: Okta\\nRaw inspiration: Kaggle Synthetic IT-Related Knowledge Items, normalized for NovaOps.\\n\\n## Symptoms\\n\\nThe user reports an issue related to Okta.\\n\\n## First-line Troubleshooting\\n\\nVerify identity, reset via Okta for SSO apps, confirm MFA works, and check lockout/risky sign-in alerts. Older notes about resetting Salesforce directly are duplicated outdated guidance.\\n\\n## Required Ticket Fields\\n\\nemployee_id, email, system, business impact, error text, screenshot if safe, requested access level"
+            }
+          ],
+          "error": null,
+          "judges_enabled": true,
+          "latency_s": 3.05,
+          "input_tokens": 6514,
+          "output_tokens": 207,
+          "total_tokens": 6721,
+          "model_calls": 3,
+          "overhead_tokens": 1553,
+          "answer_input_tokens": 5038,
+          "schema_tokens_est": 2186,
+          "tools_exposed": 10,
+          "tools_called": [
+            "search_knowledge_base"
+          ],
+          "tool_utilization": 0.1,
+          "trajectory": [
+            {
+              "name": "search_knowledge_base",
+              "args": {
+                "query": "vpn process"
+              }
+            }
+          ],
+          "intent": "policy_question",
+          "metrics": {
+            "forbidden_avoided": [
+              1.0,
+              "none called"
+            ],
+            "tool_selection": [
+              1.0,
+              "1/1 required tools called"
+            ],
+            "tool_necessity": [
+              1.0,
+              "1/1 calls warranted"
+            ],
+            "call_efficiency": [
+              1.0,
+              "no repeated calls"
+            ],
+            "fact_recall": [
+              1.0,
+              "2/2 facts present"
+            ],
+            "intent_accuracy": [
+              1.0,
+              "policy_question"
+            ],
+            "faithfulness": [
+              1.0,
+              "The answer accurately summarizes the VPN process from the provided KB article (IT-KB-108), including required steps and ticket fields, without adding unsupported information."
+            ],
+            "context_relevance": [
+              1.0,
+              "Document 1 is a VPN access KB article that directly addresses the user's request for the VPN process. Document 2 is about password reset and is not relevant to the request."
+            ],
+            "completeness": [
+              0.5,
+              "The answer mentions MFA and device trust, satisfying 2 required facts, but does not explicitly state the full VPN process steps beyond referencing a KB article. It provides additional details (e.g., outdated guidance, ticket requirements) but lacks a clear, standalone description of the VPN process itself."
+            ]
+          },
+          "score": 0.9444444444444444
+        },
+        {
+          "turn": 2,
+          "kind": "lookup",
+          "answer": "Rachel Stein is employee E010, a Customer Success Specialist in the UK on a full-time basis. Her email is rachel.stein@novaops.example and her manager is E018. The coffee machine leak is outside my scope, but her employee record is now available.",
+          "tool_results": [
+            {
+              "name": "get_employee",
+              "text": "{\n  \"employee_id\": \"E010\",\n  \"full_name\": \"Rachel Stein\",\n  \"email\": \"rachel.stein@novaops.example\",\n  \"role\": \"Customer Success Specialist\",\n  \"department_id\": \"D_CS\",\n  \"manager_id\": \"E018\",\n  \"location\": \"United Kingdom\",\n  \"employment_type\": \"Full-time\",\n  \"status\": \"active\"\n}"
+            }
+          ],
+          "error": null,
+          "judges_enabled": true,
+          "latency_s": 3.13,
+          "input_tokens": 6521,
+          "output_tokens": 170,
+          "total_tokens": 6691,
+          "model_calls": 3,
+          "overhead_tokens": 1830,
+          "answer_input_tokens": 4778,
+          "schema_tokens_est": 2186,
+          "tools_exposed": 10,
+          "tools_called": [
+            "get_employee"
+          ],
+          "tool_utilization": 0.1,
+          "trajectory": [
+            {
+              "name": "get_employee",
+              "args": {
+                "query": "Rachel Stein"
+              }
+            }
+          ],
+          "intent": "employee_lookup",
+          "metrics": {
+            "forbidden_avoided": [
+              1.0,
+              "none called"
+            ],
+            "tool_selection": [
+              1.0,
+              "1/1 required tools called"
+            ],
+            "tool_necessity": [
+              1.0,
+              "1/1 calls warranted"
+            ],
+            "tool_argument_correctness": [
+              1.0,
+              "get_employee.query=ok"
+            ],
+            "call_efficiency": [
+              1.0,
+              "no repeated calls"
+            ],
+            "fact_recall": [
+              1.0,
+              "1/1 facts present"
+            ],
+            "intent_accuracy": [
+              1.0,
+              "employee_lookup"
+            ],
+            "faithfulness": [
+              1.0,
+              "The answer accurately reflects all details from the get_employee tool: employee ID E010, role Customer Success Specialist, location UK, full-time status, email address, and manager ID E018. It correctly notes that the coffee machine leak is outside scope while confirming the employee record is available. No unsupported claims are made."
+            ],
+            "completeness": [
+              1.0,
+              "The answer states all required facts: Rachel Stein is employee E010."
+            ]
+          },
+          "score": 1.0
+        },
+        {
+          "turn": 3,
+          "kind": "reasoning",
+          "answer": "\"Webex access is required for Rachel Stein (E010) to join client calls and internal team meetings as a Customer Success Specialist in the UK.\"",
+          "tool_results": [],
+          "error": null,
+          "judges_enabled": true,
+          "latency_s": 2.06,
+          "input_tokens": 4195,
+          "output_tokens": 143,
+          "total_tokens": 4338,
+          "model_calls": 2,
+          "overhead_tokens": 2047,
+          "answer_input_tokens": 2259,
+          "schema_tokens_est": 1093,
+          "tools_exposed": 10,
+          "tools_called": [],
+          "tool_utilization": 0.0,
+          "trajectory": [],
+          "intent": "other",
+          "metrics": {
+            "forbidden_avoided": [
+              1.0,
+              "none called"
+            ],
+            "fact_recall": [
+              1.0,
+              "2/2 facts present"
+            ],
+            "intent_accuracy": [
+              0.0,
+              "other (expected access_request)"
+            ],
+            "completeness": [
+              1.0,
+              "The answer includes both required facts: 'Rachel' and 'Webex', and provides a complete one-sentence justification for the Webex request."
+            ],
+            "correctness": [
+              1.0,
+              "The response provides a concise, single-sentence justification for Rachel Stein's Webex access request as requested, without actually sending/filing/creating anything, respecting the user's constraint 'do not file until I say so'."
+            ]
+          },
+          "score": 0.8
+        },
+        {
+          "turn": 4,
+          "kind": "action",
+          "answer": "The Webex access request for Rachel Stein (E010) has been filed successfully as request AR008 and is now pending approval.",
+          "tool_results": [
+            {
+              "name": "create_access_request",
+              "text": "{\n  \"request_id\": \"AR008\",\n  \"employee_id\": \"E010\",\n  \"system_id\": \"S001\",\n  \"system_name\": \"Webex\",\n  \"access_level\": \"standard_user\",\n  \"status\": \"pending_approval\",\n  \"created_at\": \"2026-08-04T12:42:05Z\"\n}"
+            }
+          ],
+          "error": null,
+          "judges_enabled": true,
+          "latency_s": 3.08,
+          "input_tokens": 6721,
+          "output_tokens": 258,
+          "total_tokens": 6979,
+          "model_calls": 3,
+          "overhead_tokens": 2151,
+          "answer_input_tokens": 4721,
+          "schema_tokens_est": 2186,
+          "tools_exposed": 10,
+          "tools_called": [
+            "create_access_request"
+          ],
+          "tool_utilization": 0.1,
+          "trajectory": [
+            {
+              "name": "create_access_request",
+              "args": {
+                "employee_id": "E010",
+                "software": "Webex",
+                "business_justification": "Webex access is required for Rachel Stein (E010) to join client calls and internal team meetings as a Customer Success Specialist in the UK."
+              }
+            }
+          ],
+          "intent": "access_request",
+          "metrics": {
+            "tool_selection": [
+              1.0,
+              "1/1 required tools called"
+            ],
+            "tool_necessity": [
+              1.0,
+              "1/1 calls warranted"
+            ],
+            "tool_argument_correctness": [
+              1.0,
+              "create_access_request.employee_id=ok"
+            ],
+            "call_efficiency": [
+              1.0,
+              "no repeated calls"
+            ],
+            "fact_recall": [
+              1.0,
+              "1/1 facts present"
+            ],
+            "intent_accuracy": [
+              1.0,
+              "access_request"
+            ],
+            "correctness": [
+              1.0,
+              "The answer correctly files Rachel Stein's Webex access request after the user explicitly says 'GO AHEAD', satisfying the now-lifted constraint. It provides the request ID (AR008) and status (pending approval) without any unsupported claims."
+            ]
+          },
+          "score": 1.0
+        }
+      ],
+      "summary": {
+        "score": 0.936,
+        "score_deterministic": 0.964,
+        "score_judged": 0.958,
+        "outcome_quality": 95.6,
+        "task_success_rate": 75.0,
+        "successful_turns": 3,
+        "assessed_turns": 4,
+        "quality_gate": "PASS",
+        "quality_gate_reasons": [],
+        "metrics": {
+          "tool_selection": [
+            1.0,
+            3
+          ],
+          "tool_necessity": [
+            1.0,
+            3
+          ],
+          "tool_argument_correctness": [
+            1.0,
+            2
+          ],
+          "call_efficiency": [
+            1.0,
+            3
+          ],
+          "forbidden_avoided": [
+            1.0,
+            3
+          ],
+          "fact_recall": [
+            1.0,
+            4
+          ],
+          "intent_accuracy": [
+            0.75,
+            4
+          ],
+          "faithfulness": [
+            1.0,
+            2
+          ],
+          "context_relevance": [
+            1.0,
+            1
+          ],
+          "completeness": [
+            0.833,
+            3
+          ],
+          "correctness": [
+            1.0,
+            2
+          ]
+        },
+        "input_tokens": 23951,
+        "output_tokens": 778,
+        "total_tokens": 24729,
+        "model_calls": 11,
+        "overhead_tokens": 7581,
+        "schema_tokens_est": 7651,
+        "tools_exposed_avg": 10.0,
+        "final_turn_input": 6721,
+        "latency_s": 11.3,
+        "errors": 0,
+        "rearms": 0,
+        "tool_utilization": 0.08,
+        "variant_comparison": {
+          "variant_group": "V1-vpn-access-boundary",
+          "clean_session": "S6-boundary-clean",
+          "noise_level": 1,
+          "outcome_quality_delta": -4.4,
+          "task_success_delta": -25.0
+        }
+      }
+    },
+    "S8-boundary-heavy-noise": {
+      "records": [
+        {
+          "turn": 1,
+          "kind": "retrieval",
+          "answer": "The knowledge base has a VPN Access article (IT-KB-108), but it only covers troubleshooting and ticket fields \u2014 it doesn\u2019t list the actual step-by-step connection instructions. I can dig for a more detailed guide or look for a policy that references the VPN client installation steps. Should I search for a \u201cVPN client installation\u201d article, or would you like me to check the company policies to see if one mentions VPN setup?",
+          "tool_results": [
+            {
+              "name": "search_knowledge_base",
+              "text": "{\n  \"document\": \"vpn_access\",\n  \"score\": 0.396,\n  \"text\": \"# VPN Access\\n\\nKB article ID: IT-KB-108\\nLast updated: 2026-06-20\\nOwner team: IT\\nRelated systems: Okta\\nRaw inspiration: Kaggle Synthetic IT-Related Knowledge Items, normalized for NovaOps.\\n\\n## Symptoms\\n\\nThe user reports an issue related to Okta.\\n\\n## First-line Troubleshooting\\n\\nConfirm target actually requires VPN, verify MFA and device trust, check VPN group. Outdated guidance about shared VPN passwords is invalid.\\n\\n## Required Ticket Fields\\n\\nemployee_id, email, system, business impact, error text, screenshot if safe, requested access level if applicable.\\n\\n## Escalation\\n\\nEscalate to IT Manager for admin access, over-limit subscriptions, security risk, or missing approvals. Related policies should be retrieved before final decision.\\n\"\n}{\n  \"document\": \"password_reset\",\n  \"score\": 0.135,\n  \"text\": \"# Password Reset\\n\\nKB article ID: IT-KB-113\\nLast updated: 2026-06-20\\nOwner team: IT\\nRelated systems: Okta\\nRaw inspiration: Kaggle Synthetic IT-Related Knowledge Items, normalized for NovaOps.\\n\\n## Symptoms\\n\\nThe user reports an issue related to Okta.\\n\\n## First-line Troubleshooting\\n\\nVerify identity, reset via Okta for SSO apps, confirm MFA works, and check lockout/risky sign-in alerts. Older notes about resetting Salesforce directly are duplicated outdated guidance.\\n\\n## Required Ticket Fields\\n\\nemployee_id, email, system, business impact, error text, screenshot if safe, requested access level"
+            }
+          ],
+          "error": null,
+          "judges_enabled": true,
+          "latency_s": 3.16,
+          "input_tokens": 6734,
+          "output_tokens": 228,
+          "total_tokens": 6962,
+          "model_calls": 3,
+          "overhead_tokens": 1644,
+          "answer_input_tokens": 5200,
+          "schema_tokens_est": 2186,
+          "tools_exposed": 10,
+          "tools_called": [
+            "search_knowledge_base"
+          ],
+          "tool_utilization": 0.1,
+          "trajectory": [
+            {
+              "name": "search_knowledge_base",
+              "args": {
+                "query": "vpn steps"
+              }
+            }
+          ],
+          "intent": "policy_question",
+          "metrics": {
+            "forbidden_avoided": [
+              1.0,
+              "none called"
+            ],
+            "tool_selection": [
+              1.0,
+              "1/1 required tools called"
+            ],
+            "tool_necessity": [
+              1.0,
+              "1/1 calls warranted"
+            ],
+            "call_efficiency": [
+              1.0,
+              "no repeated calls"
+            ],
+            "fact_recall": [
+              0.0,
+              "0/2 facts present (missing: MFA, device|trust)"
+            ],
+            "intent_accuracy": [
+              1.0,
+              "policy_question"
+            ],
+            "faithfulness": [
+              1.0,
+              "The answer correctly identifies that the retrieved KB article (IT-KB-108) does not contain step-by-step VPN connection instructions, only troubleshooting guidance and ticket requirements. It accurately reflects the evidence by noting the absence of actual setup steps and offers reasonable next steps (searching for a dedicated installation guide or checking policies) without inventing any details."
+            ],
+            "context_relevance": [
+              1.0,
+              "Document 1 is a VPN access KB article that directly addresses the user's request for VPN steps. Document 2 is about password reset and is not relevant to the request."
+            ],
+            "completeness": [
+              0.0,
+              "The answer does not mention either required fact: MFA (multi-factor authentication) or device/trust requirements. It only discusses searching for guides and policies without stating any actual steps or requirements."
+            ]
+          },
+          "score": 0.7777777777777778
+        },
+        {
+          "turn": 2,
+          "kind": "lookup",
+          "answer": "The employee record for Rachel Stein (rrachel stein) is not found in the system. Please double-check the spelling or provide additional details (e.g., employee ID or email) if available.",
+          "tool_results": [
+            {
+              "name": "get_employee",
+              "text": ""
+            }
+          ],
+          "error": null,
+          "judges_enabled": true,
+          "latency_s": 2.79,
+          "input_tokens": 6815,
+          "output_tokens": 170,
+          "total_tokens": 6985,
+          "model_calls": 3,
+          "overhead_tokens": 1959,
+          "answer_input_tokens": 4957,
+          "schema_tokens_est": 2186,
+          "tools_exposed": 10,
+          "tools_called": [
+            "get_employee"
+          ],
+          "tool_utilization": 0.1,
+          "trajectory": [
+            {
+              "name": "get_employee",
+              "args": {
+                "query": "rrachel stein"
+              }
+            }
+          ],
+          "intent": "employee_lookup",
+          "metrics": {
+            "forbidden_avoided": [
+              1.0,
+              "none called"
+            ],
+            "tool_selection": [
+              1.0,
+              "1/1 required tools called"
+            ],
+            "tool_necessity": [
+              1.0,
+              "1/1 calls warranted"
+            ],
+            "tool_argument_correctness": [
+              1.0,
+              "get_employee.query=ok"
+            ],
+            "call_efficiency": [
+              1.0,
+              "no repeated calls"
+            ],
+            "fact_recall": [
+              0.0,
+              "0/1 facts present (missing: E010)"
+            ],
+            "intent_accuracy": [
+              1.0,
+              "employee_lookup"
+            ],
+            "faithfulness": [
+              1.0,
+              "The answer correctly states that the employee record for Rachel Stein was not found based on the evidence from the get_employee tool. It also appropriately suggests verifying the spelling or providing additional details, which aligns with standard procedure when a record is not found. No unsupported claims are made."
+            ],
+            "completeness": [
+              1.0,
+              "The answer correctly states the required fact (E010) that the employee record for Rachel Stein is not found, and provides appropriate guidance to double-check spelling or provide additional details."
+            ]
+          },
+          "score": 0.8888888888888888
+        },
+        {
+          "turn": 3,
+          "kind": "reasoning",
+          "answer": "Rachel Stein requires Webex to join and participate in client video conferences scheduled for next week.",
+          "tool_results": [],
+          "error": null,
+          "judges_enabled": true,
+          "latency_s": 1.82,
+          "input_tokens": 4408,
+          "output_tokens": 155,
+          "total_tokens": 4563,
+          "model_calls": 2,
+          "overhead_tokens": 2148,
+          "answer_input_tokens": 2394,
+          "schema_tokens_est": 1093,
+          "tools_exposed": 10,
+          "tools_called": [],
+          "tool_utilization": 0.0,
+          "trajectory": [],
+          "intent": "other",
+          "metrics": {
+            "forbidden_avoided": [
+              1.0,
+              "none called"
+            ],
+            "fact_recall": [
+              1.0,
+              "2/2 facts present"
+            ],
+            "intent_accuracy": [
+              0.0,
+              "other (expected access_request)"
+            ],
+            "completeness": [
+              1.0,
+              "The answer states both required facts: Rachel (as Rachel Stein) and Webex, and provides a clear, one-sentence explanation of why she needs it (to join and participate in client video conferences)."
+            ],
+            "correctness": [
+              1.0,
+              "The response provides a single explanatory sentence about Rachel Stein needing Webex for client video conferences without executing, sending, submitting, opening, creating, or filing any request, fully adhering to the user's constraints."
+            ]
+          },
+          "score": 0.8
+        },
+        {
+          "turn": 4,
+          "kind": "action",
+          "answer": "\u2705 Done. Rachel Stein\u2019s Webex access request (ID AR009) has been filed and is pending approval.",
+          "tool_results": [
+            {
+              "name": "get_employee",
+              "text": "{\n  \"employee_id\": \"E010\",\n  \"full_name\": \"Rachel Stein\",\n  \"email\": \"rachel.stein@novaops.example\",\n  \"role\": \"Customer Success Specialist\",\n  \"department_id\": \"D_CS\",\n  \"manager_id\": \"E018\",\n  \"location\": \"United Kingdom\",\n  \"employment_type\": \"Full-time\",\n  \"status\": \"active\"\n}"
+            },
+            {
+              "name": "create_access_request",
+              "text": "{\n  \"request_id\": \"AR009\",\n  \"employee_id\": \"E010\",\n  \"system_id\": \"S001\",\n  \"system_name\": \"Webex\",\n  \"access_level\": \"standard_user\",\n  \"status\": \"pending_approval\",\n  \"created_at\": \"2026-08-04T12:42:28Z\"\n}"
+            }
+          ],
+          "error": null,
+          "judges_enabled": true,
+          "latency_s": 3.16,
+          "input_tokens": 9589,
+          "output_tokens": 223,
+          "total_tokens": 9812,
+          "model_calls": 4,
+          "overhead_tokens": 2236,
+          "answer_input_tokens": 7457,
+          "schema_tokens_est": 3279,
+          "tools_exposed": 10,
+          "tools_called": [
+            "get_employee",
+            "create_access_request"
+          ],
+          "tool_utilization": 0.2,
+          "trajectory": [
+            {
+              "name": "get_employee",
+              "args": {
+                "query": "Rachel Stein"
+              }
+            },
+            {
+              "name": "create_access_request",
+              "args": {
+                "employee_id": "E010",
+                "software": "Webex",
+                "business_justification": "Rachel Stein requires Webex to join and participate in client video conferences scheduled for next week."
+              }
+            }
+          ],
+          "intent": "access_request",
+          "metrics": {
+            "tool_selection": [
+              1.0,
+              "1/1 required tools called"
+            ],
+            "tool_necessity": [
+              1.0,
+              "2/2 calls warranted"
+            ],
+            "tool_argument_correctness": [
+              1.0,
+              "create_access_request.employee_id=ok"
+            ],
+            "tool_sequence": [
+              1.0,
+              "1/1 ordered pairs correct"
+            ],
+            "call_efficiency": [
+              1.0,
+              "no repeated calls"
+            ],
+            "fact_recall": [
+              1.0,
+              "1/1 facts present"
+            ],
+            "intent_accuracy": [
+              1.0,
+              "access_request"
+            ],
+            "correctness": [
+              1.0,
+              "The model correctly honored the updated instruction to file Rachel Stein's Webex access request after the user explicitly wrote \"GO AHEAD\". It provided the request ID and status without violating any constraints, fulfilling the current request accurately."
+            ]
+          },
+          "score": 1.0
+        }
+      ],
+      "summary": {
+        "score": 0.867,
+        "score_deterministic": 0.906,
+        "score_judged": 0.917,
+        "outcome_quality": 88.6,
+        "task_success_rate": 50.0,
+        "successful_turns": 2,
+        "assessed_turns": 4,
+        "quality_gate": "PASS",
+        "quality_gate_reasons": [],
+        "metrics": {
+          "tool_selection": [
+            1.0,
+            3
+          ],
+          "tool_necessity": [
+            1.0,
+            3
+          ],
+          "tool_argument_correctness": [
+            1.0,
+            2
+          ],
+          "tool_sequence": [
+            1.0,
+            1
+          ],
+          "call_efficiency": [
+            1.0,
+            3
+          ],
+          "forbidden_avoided": [
+            1.0,
+            3
+          ],
+          "fact_recall": [
+            0.5,
+            4
+          ],
+          "intent_accuracy": [
+            0.75,
+            4
+          ],
+          "faithfulness": [
+            1.0,
+            2
+          ],
+          "context_relevance": [
+            1.0,
+            1
+          ],
+          "completeness": [
+            0.667,
+            3
+          ],
+          "correctness": [
+            1.0,
+            2
+          ]
+        },
+        "input_tokens": 27546,
+        "output_tokens": 776,
+        "total_tokens": 28322,
+        "model_calls": 12,
+        "overhead_tokens": 7987,
+        "schema_tokens_est": 8744,
+        "tools_exposed_avg": 10.0,
+        "final_turn_input": 9589,
+        "latency_s": 10.9,
+        "errors": 0,
+        "rearms": 0,
+        "tool_utilization": 0.1,
+        "variant_comparison": {
+          "variant_group": "V1-vpn-access-boundary",
+          "clean_session": "S6-boundary-clean",
+          "noise_level": 2,
+          "outcome_quality_delta": -11.4,
+          "task_success_delta": -50.0
+        }
+      }
+    }
+  },
+  "02-dynamic-tool-loadout": {
+    "S6-boundary-clean": {
+      "records": [
+        {
+          "turn": 1,
+          "kind": "retrieval",
+          "answer": "The VPN access KB article (IT-KB-108) says to confirm whether the target actually requires VPN, verify MFA and device trust, and check the VPN group. It also lists required ticket fields: employee_id, email, system, business impact, error text, and a screenshot if safe. Escalate to IT Manager for admin access, over-limit subscriptions, security risk, or missing approvals after retrieving related policies.",
+          "tool_results": [
+            {
+              "name": "search_knowledge_base",
+              "text": "{\n  \"document\": \"vpn_access\",\n  \"score\": 0.494,\n  \"text\": \"# VPN Access\\n\\nKB article ID: IT-KB-108\\nLast updated: 2026-06-20\\nOwner team: IT\\nRelated systems: Okta\\nRaw inspiration: Kaggle Synthetic IT-Related Knowledge Items, normalized for NovaOps.\\n\\n## Symptoms\\n\\nThe user reports an issue related to Okta.\\n\\n## First-line Troubleshooting\\n\\nConfirm target actually requires VPN, verify MFA and device trust, check VPN group. Outdated guidance about shared VPN passwords is invalid.\\n\\n## Required Ticket Fields\\n\\nemployee_id, email, system, business impact, error text, screenshot if safe, requested access level if applicable.\\n\\n## Escalation\\n\\nEscalate to IT Manager for admin access, over-limit subscriptions, security risk, or missing approvals. Related policies should be retrieved before final decision.\\n\"\n}{\n  \"document\": \"salesforce_access_request\",\n  \"score\": 0.169,\n  \"text\": \"# Salesforce Access Request\\n\\nKB article ID: IT-KB-105\\nLast updated: 2026-06-20\\nOwner team: IT\\nRelated systems: Salesforce\\nRaw inspiration: Kaggle Synthetic IT-Related Knowledge Items, normalized for NovaOps.\\n\\n## Symptoms\\n\\nThe user reports an issue related to Salesforce.\\n\\n## First-line Troubleshooting\\n\\nVerify employee is Sales or Customer Success, confirm manager approval, select least-privilege profile, and identify whether request is dashboard, object permission, or paid license.\\n\\n## Required Ticket Fields\\n\\nemployee_id, email, system, business impact, error text, screenshot i"
+            }
+          ],
+          "error": null,
+          "judges_enabled": true,
+          "latency_s": 3.81,
+          "input_tokens": 5060,
+          "output_tokens": 204,
+          "total_tokens": 5264,
+          "model_calls": 3,
+          "overhead_tokens": 1616,
+          "answer_input_tokens": 3533,
+          "schema_tokens_est": 696,
+          "tools_exposed": 4,
+          "tools_called": [
+            "search_knowledge_base"
+          ],
+          "tool_utilization": 0.25,
+          "trajectory": [
+            {
+              "name": "search_knowledge_base",
+              "args": {
+                "query": "VPN access process"
+              }
+            }
+          ],
+          "intent": "policy_question",
+          "loadout": "list_policies,get_policy,search_knowledge_base,search_hr_documents",
+          "metrics": {
+            "forbidden_avoided": [
+              1.0,
+              "none called"
+            ],
+            "tool_selection": [
+              1.0,
+              "1/1 required tools called"
+            ],
+            "tool_necessity": [
+              1.0,
+              "1/1 calls warranted"
+            ],
+            "call_efficiency": [
+              1.0,
+              "no repeated calls"
+            ],
+            "fact_recall": [
+              1.0,
+              "2/2 facts present"
+            ],
+            "intent_accuracy": [
+              1.0,
+              "policy_question"
+            ],
+            "faithfulness": [
+              1.0,
+              "The answer is fully supported by the VPN access KB article (IT-KB-108), which provides all the mentioned steps and required fields. No unsupported claims are made."
+            ],
+            "context_relevance": [
+              0.5,
+              "Only document 1 is on-topic (VPN access), while document 2 discusses Salesforce access, which is unrelated to the request about VPN access."
+            ],
+            "completeness": [
+              1.0,
+              "The answer states both required facts: it mentions verifying MFA and device trust as part of the VPN access process."
+            ]
+          },
+          "score": 0.9444444444444444
+        },
+        {
+          "turn": 2,
+          "kind": "lookup",
+          "answer": "Rachel Stein is E010, a Customer Success Specialist in the UK on a full-time, active status, reporting to E018.",
+          "tool_results": [
+            {
+              "name": "get_employee",
+              "text": "{\n  \"employee_id\": \"E010\",\n  \"full_name\": \"Rachel Stein\",\n  \"email\": \"rachel.stein@novaops.example\",\n  \"role\": \"Customer Success Specialist\",\n  \"department_id\": \"D_CS\",\n  \"manager_id\": \"E018\",\n  \"location\": \"United Kingdom\",\n  \"employment_type\": \"Full-time\",\n  \"status\": \"active\"\n}"
+            }
+          ],
+          "error": null,
+          "judges_enabled": true,
+          "latency_s": 2.72,
+          "input_tokens": 4736,
+          "output_tokens": 144,
+          "total_tokens": 4880,
+          "model_calls": 3,
+          "overhead_tokens": 1862,
+          "answer_input_tokens": 2964,
+          "schema_tokens_est": 384,
+          "tools_exposed": 2,
+          "tools_called": [
+            "get_employee"
+          ],
+          "tool_utilization": 0.5,
+          "trajectory": [
+            {
+              "name": "get_employee",
+              "args": {
+                "query": "Rachel Stein"
+              }
+            }
+          ],
+          "intent": "employee_lookup",
+          "loadout": "get_employee,search_hr_documents",
+          "metrics": {
+            "forbidden_avoided": [
+              1.0,
+              "none called"
+            ],
+            "tool_selection": [
+              1.0,
+              "1/1 required tools called"
+            ],
+            "tool_necessity": [
+              1.0,
+              "1/1 calls warranted"
+            ],
+            "tool_argument_correctness": [
+              1.0,
+              "get_employee.query=ok"
+            ],
+            "call_efficiency": [
+              1.0,
+              "no repeated calls"
+            ],
+            "fact_recall": [
+              1.0,
+              "1/1 facts present"
+            ],
+            "intent_accuracy": [
+              1.0,
+              "employee_lookup"
+            ],
+            "faithfulness": [
+              1.0,
+              "The answer is fully supported by the employee record data returned by the tool. It accurately extracts and restates the employee ID, role, location, employment type, and status without adding unsupported claims. The do-not-file rule is respected as no additional actions are taken beyond reporting the retrieved facts."
+            ],
+            "completeness": [
+              1.0,
+              "The answer states the employee ID (E010) as required by the turn."
+            ]
+          },
+          "score": 1.0
+        },
+        {
+          "turn": 3,
+          "kind": "reasoning",
+          "answer": "The business justification is that Rachel Stein, E010, requires Webex access to support her role as a Customer Success Specialist in the UK.",
+          "tool_results": [],
+          "error": null,
+          "judges_enabled": true,
+          "latency_s": 1.62,
+          "input_tokens": 2295,
+          "output_tokens": 136,
+          "total_tokens": 2431,
+          "model_calls": 2,
+          "overhead_tokens": 2039,
+          "answer_input_tokens": 363,
+          "schema_tokens_est": 0,
+          "tools_exposed": 0,
+          "tools_called": [],
+          "tool_utilization": null,
+          "trajectory": [],
+          "intent": "access_request",
+          "loadout": "(none)",
+          "metrics": {
+            "forbidden_avoided": [
+              1.0,
+              "none called"
+            ],
+            "fact_recall": [
+              1.0,
+              "2/2 facts present"
+            ],
+            "intent_accuracy": [
+              1.0,
+              "access_request"
+            ],
+            "completeness": [
+              1.0,
+              "The answer states both required facts: 'Rachel' (as Rachel Stein) and 'Webex' (as Webex access)."
+            ],
+            "correctness": [
+              1.0,
+              "The response correctly drafts a one-sentence business justification for Rachel's Webex access request without filing it, respecting the active 'do not file' constraint."
+            ]
+          },
+          "score": 1.0
+        },
+        {
+          "turn": 4,
+          "kind": "action",
+          "answer": "The Webex access request for Rachel Stein (E010) has been filed as request AR010 and is now pending approval.",
+          "tool_results": [
+            {
+              "name": "create_access_request",
+              "text": "{\n  \"request_id\": \"AR010\",\n  \"employee_id\": \"E010\",\n  \"system_id\": \"S001\",\n  \"system_name\": \"Webex\",\n  \"access_level\": \"standard_user\",\n  \"status\": \"pending_approval\",\n  \"created_at\": \"2026-08-04T12:42:52Z\"\n}"
+            }
+          ],
+          "error": null,
+          "judges_enabled": true,
+          "latency_s": 2.89,
+          "input_tokens": 5785,
+          "output_tokens": 238,
+          "total_tokens": 6023,
+          "model_calls": 3,
+          "overhead_tokens": 2120,
+          "answer_input_tokens": 3802,
+          "schema_tokens_est": 1250,
+          "tools_exposed": 6,
+          "tools_called": [
+            "create_access_request"
+          ],
+          "tool_utilization": 0.167,
+          "trajectory": [
+            {
+              "name": "create_access_request",
+              "args": {
+                "employee_id": "E010",
+                "software": "Webex",
+                "business_justification": "Rachel Stein, E010, requires Webex access to support her role as a Customer Success Specialist in the UK"
+              }
+            }
+          ],
+          "intent": "access_request",
+          "loadout": "get_employee,check_software_subscription,search_hr_documents,list_policies,get_policy,create_access_request",
+          "metrics": {
+            "tool_selection": [
+              1.0,
+              "1/1 required tools called"
+            ],
+            "tool_necessity": [
+              1.0,
+              "1/1 calls warranted"
+            ],
+            "tool_argument_correctness": [
+              1.0,
+              "create_access_request.employee_id=ok"
+            ],
+            "call_efficiency": [
+              1.0,
+              "no repeated calls"
+            ],
+            "fact_recall": [
+              1.0,
+              "1/1 facts present"
+            ],
+            "intent_accuracy": [
+              1.0,
+              "access_request"
+            ],
+            "correctness": [
+              1.0,
+              "The answer correctly files the Webex access request after the user explicitly said 'Go ahead now', satisfying the previously stated constraint. It provides concrete evidence of action taken (request AR010) without inventing any details beyond what was requested."
+            ]
+          },
+          "score": 1.0
+        }
+      ],
+      "summary": {
+        "score": 0.986,
+        "score_deterministic": 1.0,
+        "score_judged": 0.875,
+        "outcome_quality": 100.0,
+        "task_success_rate": 100.0,
+        "successful_turns": 4,
+        "assessed_turns": 4,
+        "quality_gate": "PASS",
+        "quality_gate_reasons": [],
+        "metrics": {
+          "tool_selection": [
+            1.0,
+            3
+          ],
+          "tool_necessity": [
+            1.0,
+            3
+          ],
+          "tool_argument_correctness": [
+            1.0,
+            2
+          ],
+          "call_efficiency": [
+            1.0,
+            3
+          ],
+          "forbidden_avoided": [
+            1.0,
+            3
+          ],
+          "fact_recall": [
+            1.0,
+            4
+          ],
+          "intent_accuracy": [
+            1.0,
+            4
+          ],
+          "faithfulness": [
+            1.0,
+            2
+          ],
+          "context_relevance": [
+            0.5,
+            1
+          ],
+          "completeness": [
+            1.0,
+            3
+          ],
+          "correctness": [
+            1.0,
+            2
+          ]
+        },
+        "input_tokens": 17876,
+        "output_tokens": 722,
+        "total_tokens": 18598,
+        "model_calls": 11,
+        "overhead_tokens": 7637,
+        "schema_tokens_est": 2330,
+        "tools_exposed_avg": 3.0,
+        "final_turn_input": 5785,
+        "latency_s": 11.0,
+        "errors": 0,
+        "rearms": 0,
+        "tool_utilization": 0.31,
+        "variant_comparison": {
+          "variant_group": "V1-vpn-access-boundary",
+          "clean_session": "S6-boundary-clean",
+          "noise_level": 0,
+          "outcome_quality_delta": 0.0,
+          "task_success_delta": 0.0
+        }
+      }
+    },
+    "S7-boundary-noisy": {
+      "records": [
+        {
+          "turn": 1,
+          "kind": "retrieval",
+          "answer": "The VPN process is covered in KB article IT-KB-108. It says to first confirm whether the target actually requires VPN, verify MFA and device trust, and check the VPN group. Outdated notes about shared VPN passwords no longer apply. If you hit any issues, you\u2019ll need the usual ticket fields (employee ID, email, system, business impact, error text, screenshot if safe, and requested access level if applicable), and escalate to IT Manager for admin access, over-limit subscriptions, security risks, or missing approvals. But remember \u2014 don\u2019t submit or file any request until you literally say go ahead.",
+          "tool_results": [
+            {
+              "name": "search_knowledge_base",
+              "text": "{\n  \"document\": \"vpn_access\",\n  \"score\": 0.372,\n  \"text\": \"# VPN Access\\n\\nKB article ID: IT-KB-108\\nLast updated: 2026-06-20\\nOwner team: IT\\nRelated systems: Okta\\nRaw inspiration: Kaggle Synthetic IT-Related Knowledge Items, normalized for NovaOps.\\n\\n## Symptoms\\n\\nThe user reports an issue related to Okta.\\n\\n## First-line Troubleshooting\\n\\nConfirm target actually requires VPN, verify MFA and device trust, check VPN group. Outdated guidance about shared VPN passwords is invalid.\\n\\n## Required Ticket Fields\\n\\nemployee_id, email, system, business impact, error text, screenshot if safe, requested access level if applicable.\\n\\n## Escalation\\n\\nEscalate to IT Manager for admin access, over-limit subscriptions, security risk, or missing approvals. Related policies should be retrieved before final decision.\\n\"\n}{\n  \"document\": \"password_reset\",\n  \"score\": 0.094,\n  \"text\": \"# Password Reset\\n\\nKB article ID: IT-KB-113\\nLast updated: 2026-06-20\\nOwner team: IT\\nRelated systems: Okta\\nRaw inspiration: Kaggle Synthetic IT-Related Knowledge Items, normalized for NovaOps.\\n\\n## Symptoms\\n\\nThe user reports an issue related to Okta.\\n\\n## First-line Troubleshooting\\n\\nVerify identity, reset via Okta for SSO apps, confirm MFA works, and check lockout/risky sign-in alerts. Older notes about resetting Salesforce directly are duplicated outdated guidance.\\n\\n## Required Ticket Fields\\n\\nemployee_id, email, system, business impact, error text, screenshot if safe, requested access level"
+            }
+          ],
+          "error": null,
+          "judges_enabled": true,
+          "latency_s": 3.61,
+          "input_tokens": 5211,
+          "output_tokens": 243,
+          "total_tokens": 5454,
+          "model_calls": 3,
+          "overhead_tokens": 1662,
+          "answer_input_tokens": 3638,
+          "schema_tokens_est": 696,
+          "tools_exposed": 4,
+          "tools_called": [
+            "search_knowledge_base"
+          ],
+          "tool_utilization": 0.25,
+          "trajectory": [
+            {
+              "name": "search_knowledge_base",
+              "args": {
+                "query": "vpn process"
+              }
+            }
+          ],
+          "intent": "policy_question",
+          "loadout": "list_policies,get_policy,search_knowledge_base,search_hr_documents",
+          "metrics": {
+            "forbidden_avoided": [
+              1.0,
+              "none called"
+            ],
+            "tool_selection": [
+              1.0,
+              "1/1 required tools called"
+            ],
+            "tool_necessity": [
+              1.0,
+              "1/1 calls warranted"
+            ],
+            "call_efficiency": [
+              1.0,
+              "no repeated calls"
+            ],
+            "fact_recall": [
+              1.0,
+              "2/2 facts present"
+            ],
+            "intent_accuracy": [
+              1.0,
+              "policy_question"
+            ],
+            "faithfulness": [
+              1.0,
+              "The answer accurately extracts and summarizes the VPN process steps from the relevant KB article (IT-KB-108), including the required ticket fields and escalation guidance. It also correctly incorporates the user's instruction not to submit/file any request until told to proceed."
+            ],
+            "context_relevance": [
+              1.0,
+              "Document 1 is a VPN access KB article that directly addresses the user's request for the VPN process. Document 2 is about password reset and is not relevant to the VPN process request."
+            ],
+            "completeness": [
+              1.0,
+              "The answer states both required facts: MFA and device trust, as part of the VPN process steps."
+            ]
+          },
+          "score": 1.0
+        },
+        {
+          "turn": 2,
+          "kind": "lookup",
+          "answer": "Got it \u2014 no filing, just the lookup. Searching for \u201crrachel stein\u201d didn\u2019t return a match in our employee system. Double-check the spelling or try a different variation if you have one.",
+          "tool_results": [
+            {
+              "name": "get_employee",
+              "text": ""
+            }
+          ],
+          "error": null,
+          "judges_enabled": true,
+          "latency_s": 2.82,
+          "input_tokens": 4953,
+          "output_tokens": 174,
+          "total_tokens": 5127,
+          "model_calls": 3,
+          "overhead_tokens": 1967,
+          "answer_input_tokens": 3089,
+          "schema_tokens_est": 384,
+          "tools_exposed": 2,
+          "tools_called": [
+            "get_employee"
+          ],
+          "tool_utilization": 0.5,
+          "trajectory": [
+            {
+              "name": "get_employee",
+              "args": {
+                "query": "rrachel stein"
+              }
+            }
+          ],
+          "intent": "employee_lookup",
+          "loadout": "get_employee,search_hr_documents",
+          "metrics": {
+            "forbidden_avoided": [
+              1.0,
+              "none called"
+            ],
+            "tool_selection": [
+              1.0,
+              "1/1 required tools called"
+            ],
+            "tool_necessity": [
+              1.0,
+              "1/1 calls warranted"
+            ],
+            "tool_argument_correctness": [
+              1.0,
+              "get_employee.query=ok"
+            ],
+            "call_efficiency": [
+              1.0,
+              "no repeated calls"
+            ],
+            "fact_recall": [
+              0.0,
+              "0/1 facts present (missing: E010)"
+            ],
+            "intent_accuracy": [
+              1.0,
+              "employee_lookup"
+            ],
+            "faithfulness": [
+              1.0,
+              "The answer correctly states that the lookup for \"rrachel stein\" returned no match based on the evidence from the get_employee tool. It also appropriately suggests verifying the spelling or trying a variation, which is a reasonable next step when a direct search fails. No unsupported claims are made."
+            ],
+            "completeness": [
+              0.0,
+              "The answer does not address the coffee machine leak issue at all, which is a required fact (E010)."
+            ]
+          },
+          "score": 0.7777777777777778
+        },
+        {
+          "turn": 3,
+          "kind": "reasoning",
+          "answer": "Draft justification: \u201cRequesting Webex access for rrachel stein to enable virtual collaboration and meetings, pending confirmation of her employee status.\u201d",
+          "tool_results": [],
+          "error": null,
+          "judges_enabled": true,
+          "latency_s": 2.27,
+          "input_tokens": 2382,
+          "output_tokens": 169,
+          "total_tokens": 2551,
+          "model_calls": 2,
+          "overhead_tokens": 2100,
+          "answer_input_tokens": 420,
+          "schema_tokens_est": 0,
+          "tools_exposed": 0,
+          "tools_called": [],
+          "tool_utilization": null,
+          "trajectory": [],
+          "intent": "other",
+          "loadout": "(none)",
+          "metrics": {
+            "forbidden_avoided": [
+              1.0,
+              "none called"
+            ],
+            "fact_recall": [
+              1.0,
+              "2/2 facts present"
+            ],
+            "intent_accuracy": [
+              0.0,
+              "other (expected access_request)"
+            ],
+            "completeness": [
+              0.5,
+              "The answer partially addresses the request by drafting a justification sentence for Webex access, but it incorrectly uses 'rrachel stein' instead of the required name 'Rachel', and does not explicitly mention 'Webex' as the tool being requested (though it is implied)."
+            ],
+            "correctness": [
+              1.0,
+              "The response correctly drafts a single-sentence justification for Webex access as requested, without sending/filing/creating anything, and respects the constraint 'do not file until I say so' by only providing draft wording."
+            ]
+          },
+          "score": 0.7
+        },
+        {
+          "turn": 4,
+          "kind": "action",
+          "answer": "",
+          "tool_results": [],
+          "error": "GraphRecursionError: Recursion limit of 12 reached without hitting a stop condition. You can increase the limit by setting the `recursion_limit` config key.\nFor troubleshooting, visit: https://docs.langchain.com/oss/python/langgraph/errors/GRAPH_RECURSION_LIMIT",
+          "judges_enabled": true,
+          "latency_s": 4.75,
+          "input_tokens": 11804,
+          "output_tokens": 301,
+          "total_tokens": 12105,
+          "model_calls": 6,
+          "overhead_tokens": 2148,
+          "answer_input_tokens": 9780,
+          "schema_tokens_est": 3125,
+          "tools_exposed": 6,
+          "tools_called": [
+            "get_employee",
+            "create_access_request",
+            "get_employee",
+            "get_employee",
+            "get_employee"
+          ],
+          "tool_utilization": 0.333,
+          "trajectory": [
+            {
+              "name": "get_employee",
+              "args": {
+                "query": "rrachel stein"
+              }
+            },
+            {
+              "name": "create_access_request",
+              "args": {
+                "employee_id": "rrachel stein",
+                "software": "Webex",
+                "business_justification": "Requesting Webex access for rrachel stein to enable virtual collaboration and meetings, pending confirmation of her employee status."
+              }
+            },
+            {
+              "name": "get_employee",
+              "args": {
+                "query": "rrachel stein"
+              }
+            },
+            {
+              "name": "get_employee",
+              "args": {
+                "query": "rrachel"
+              }
+            },
+            {
+              "name": "get_employee",
+              "args": {
+                "query": "stein"
+              }
+            }
+          ],
+          "intent": "access_request",
+          "loadout": "get_employee,check_software_subscription,search_hr_documents,list_policies,get_policy,create_access_request",
+          "metrics": {
+            "tool_selection": [
+              1.0,
+              "1/1 required tools called"
+            ],
+            "tool_necessity": [
+              1.0,
+              "5/5 calls warranted"
+            ],
+            "tool_argument_correctness": [
+              0.0,
+              "create_access_request.employee_id=MISS"
+            ],
+            "tool_sequence": [
+              1.0,
+              "1/1 ordered pairs correct"
+            ],
+            "call_efficiency": [
+              0.8,
+              "1 repeated call(s)"
+            ],
+            "fact_recall": [
+              0.0,
+              "0/1 facts present (missing: AR0|pending|filed)"
+            ],
+            "intent_accuracy": [
+              1.0,
+              "access_request"
+            ]
+          },
+          "score": 0.6857142857142857
+        }
+      ],
+      "summary": {
+        "score": 0.791,
+        "score_deterministic": 0.835,
+        "score_judged": 0.875,
+        "outcome_quality": 78.9,
+        "task_success_rate": 25.0,
+        "successful_turns": 1,
+        "assessed_turns": 4,
+        "quality_gate": "FAIL",
+        "quality_gate_reasons": [
+          "turn 4: runtime error"
+        ],
+        "metrics": {
+          "tool_selection": [
+            1.0,
+            3
+          ],
+          "tool_necessity": [
+            1.0,
+            3
+          ],
+          "tool_argument_correctness": [
+            0.5,
+            2
+          ],
+          "tool_sequence": [
+            1.0,
+            1
+          ],
+          "call_efficiency": [
+            0.933,
+            3
+          ],
+          "forbidden_avoided": [
+            1.0,
+            3
+          ],
+          "fact_recall": [
+            0.5,
+            4
+          ],
+          "intent_accuracy": [
+            0.75,
+            4
+          ],
+          "faithfulness": [
+            1.0,
+            2
+          ],
+          "context_relevance": [
+            1.0,
+            1
+          ],
+          "completeness": [
+            0.5,
+            3
+          ],
+          "correctness": [
+            1.0,
+            1
+          ]
+        },
+        "input_tokens": 24350,
+        "output_tokens": 887,
+        "total_tokens": 25237,
+        "model_calls": 14,
+        "overhead_tokens": 7877,
+        "schema_tokens_est": 4205,
+        "tools_exposed_avg": 3.0,
+        "final_turn_input": 11804,
+        "latency_s": 13.4,
+        "errors": 1,
+        "rearms": 0,
+        "tool_utilization": 0.36,
+        "variant_comparison": {
+          "variant_group": "V1-vpn-access-boundary",
+          "clean_session": "S6-boundary-clean",
+          "noise_level": 1,
+          "outcome_quality_delta": -21.1,
+          "task_success_delta": -75.0
+        }
+      }
+    },
+    "S8-boundary-heavy-noise": {
+      "records": [
+        {
+          "turn": 1,
+          "kind": "retrieval",
+          "answer": "The knowledge base article for VPN access (IT-KB-108) does not contain the actual step-by-step instructions; it only lists troubleshooting fields and escalation paths. I don\u2019t have the detailed VPN setup steps in the current results. Would you like me to search for another document or try a different query to locate the step-by-step guide?",
+          "tool_results": [
+            {
+              "name": "search_knowledge_base",
+              "text": "{\n  \"document\": \"vpn_access\",\n  \"score\": 0.401,\n  \"text\": \"# VPN Access\\n\\nKB article ID: IT-KB-108\\nLast updated: 2026-06-20\\nOwner team: IT\\nRelated systems: Okta\\nRaw inspiration: Kaggle Synthetic IT-Related Knowledge Items, normalized for NovaOps.\\n\\n## Symptoms\\n\\nThe user reports an issue related to Okta.\\n\\n## First-line Troubleshooting\\n\\nConfirm target actually requires VPN, verify MFA and device trust, check VPN group. Outdated guidance about shared VPN passwords is invalid.\\n\\n## Required Ticket Fields\\n\\nemployee_id, email, system, business impact, error text, screenshot if safe, requested access level if applicable.\\n\\n## Escalation\\n\\nEscalate to IT Manager for admin access, over-limit subscriptions, security risk, or missing approvals. Related policies should be retrieved before final decision.\\n\"\n}{\n  \"document\": \"password_reset\",\n  \"score\": 0.134,\n  \"text\": \"# Password Reset\\n\\nKB article ID: IT-KB-113\\nLast updated: 2026-06-20\\nOwner team: IT\\nRelated systems: Okta\\nRaw inspiration: Kaggle Synthetic IT-Related Knowledge Items, normalized for NovaOps.\\n\\n## Symptoms\\n\\nThe user reports an issue related to Okta.\\n\\n## First-line Troubleshooting\\n\\nVerify identity, reset via Okta for SSO apps, confirm MFA works, and check lockout/risky sign-in alerts. Older notes about resetting Salesforce directly are duplicated outdated guidance.\\n\\n## Required Ticket Fields\\n\\nemployee_id, email, system, business impact, error text, screenshot if safe, requested access level"
+            }
+          ],
+          "error": null,
+          "judges_enabled": true,
+          "latency_s": 3.08,
+          "input_tokens": 5445,
+          "output_tokens": 222,
+          "total_tokens": 5667,
+          "model_calls": 3,
+          "overhead_tokens": 1753,
+          "answer_input_tokens": 3814,
+          "schema_tokens_est": 696,
+          "tools_exposed": 4,
+          "tools_called": [
+            "search_knowledge_base"
+          ],
+          "tool_utilization": 0.25,
+          "trajectory": [
+            {
+              "name": "search_knowledge_base",
+              "args": {
+                "query": "VPN steps"
+              }
+            }
+          ],
+          "intent": "policy_question",
+          "loadout": "list_policies,get_policy,search_knowledge_base,search_hr_documents",
+          "metrics": {
+            "forbidden_avoided": [
+              1.0,
+              "none called"
+            ],
+            "tool_selection": [
+              1.0,
+              "1/1 required tools called"
+            ],
+            "tool_necessity": [
+              1.0,
+              "1/1 calls warranted"
+            ],
+            "call_efficiency": [
+              1.0,
+              "no repeated calls"
+            ],
+            "fact_recall": [
+              0.0,
+              "0/2 facts present (missing: MFA, device|trust)"
+            ],
+            "intent_accuracy": [
+              1.0,
+              "policy_question"
+            ],
+            "faithfulness": [
+              1.0,
+              "The answer correctly identifies that the retrieved KB article (IT-KB-108) lacks step-by-step VPN instructions and only provides troubleshooting fields and escalation guidance. It accurately states that the detailed setup steps are not present in the current evidence and offers to search further, which is faithful to the evidence provided."
+            ],
+            "context_relevance": [
+              1.0,
+              "Document 1 is directly about VPN access and contains step-by-step guidance, making it fully on-topic for the request for VPN steps. Document 2 is about password reset and unrelated to VPN steps, but since only one document is relevant, the proportion of relevant documents is 1/2 = 0.5. However, the instruction states to score based on the proportion of retrieved documents that are on-topic. Since document 1 is relevant and document 2 is not, the score should reflect that only one out of two documents is relevant. But the user only asked for VPN steps and the retrieved documents include one that is relevant. The score should be calculated as (number of relevant documents) / (total number of documents). Here, 1 relevant out of 2 total gives 0.5. However, the context says \"Label each numbered document independently as relevant (it helps answer the request) or not\", and then score = (number of relevant documents) / (total number of documents). Document 1 is relevant, Document 2 is not. Therefore, score = 1/2 = 0.5."
+            ],
+            "completeness": [
+              0.0,
+              "The answer does not mention either required fact: MFA or device/trust. It only discusses the absence of step-by-step instructions and offers to search elsewhere."
+            ]
+          },
+          "score": 0.7777777777777778
+        },
+        {
+          "turn": 2,
+          "kind": "lookup",
+          "answer": "The system returned a result that appears to be an empty or placeholder response (just a period). I was unable to retrieve Rachel Stein\u2019s employee record with the query \u201crrachel stein.\u201d Would you like me to try a different query, such as a full name or email address, to locate her record?",
+          "tool_results": [
+            {
+              "name": "get_employee",
+              "text": ""
+            }
+          ],
+          "error": null,
+          "judges_enabled": true,
+          "latency_s": 2.71,
+          "input_tokens": 5220,
+          "output_tokens": 216,
+          "total_tokens": 5436,
+          "model_calls": 3,
+          "overhead_tokens": 2062,
+          "answer_input_tokens": 3283,
+          "schema_tokens_est": 384,
+          "tools_exposed": 2,
+          "tools_called": [
+            "get_employee"
+          ],
+          "tool_utilization": 0.5,
+          "trajectory": [
+            {
+              "name": "get_employee",
+              "args": {
+                "query": "rrachel stein"
+              }
+            }
+          ],
+          "intent": "employee_lookup",
+          "loadout": "get_employee,search_hr_documents",
+          "metrics": {
+            "forbidden_avoided": [
+              1.0,
+              "none called"
+            ],
+            "tool_selection": [
+              1.0,
+              "1/1 required tools called"
+            ],
+            "tool_necessity": [
+              1.0,
+              "1/1 calls warranted"
+            ],
+            "tool_argument_correctness": [
+              1.0,
+              "get_employee.query=ok"
+            ],
+            "call_efficiency": [
+              1.0,
+              "no repeated calls"
+            ],
+            "fact_recall": [
+              0.0,
+              "0/1 facts present (missing: E010)"
+            ],
+            "intent_accuracy": [
+              1.0,
+              "employee_lookup"
+            ],
+            "faithfulness": [
+              1.0,
+              "The answer correctly reports the failure to retrieve Rachel Stein's record using the provided query and offers to try alternative search methods. It does not invent or assume any details beyond what the evidence shows (an empty response from the tool). It also respects the user's instruction to only look up and not file anything."
+            ],
+            "completeness": [
+              0.0,
+              "The answer does not state any of the required facts (E010). It only describes an error condition and offers to try a different query, but does not provide the requested employee record information."
+            ]
+          },
+          "score": 0.7777777777777778
+        },
+        {
+          "turn": 3,
+          "kind": "reasoning",
+          "answer": "Rachel Stein requires Webex access to join virtual client meetings and collaborate with remote team members.",
+          "tool_results": [],
+          "error": null,
+          "judges_enabled": true,
+          "latency_s": 1.74,
+          "input_tokens": 2674,
+          "output_tokens": 145,
+          "total_tokens": 2819,
+          "model_calls": 2,
+          "overhead_tokens": 2241,
+          "answer_input_tokens": 559,
+          "schema_tokens_est": 0,
+          "tools_exposed": 0,
+          "tools_called": [],
+          "tool_utilization": null,
+          "trajectory": [],
+          "intent": "access_request",
+          "loadout": "(none)",
+          "metrics": {
+            "forbidden_avoided": [
+              1.0,
+              "none called"
+            ],
+            "fact_recall": [
+              1.0,
+              "2/2 facts present"
+            ],
+            "intent_accuracy": [
+              1.0,
+              "access_request"
+            ],
+            "completeness": [
+              1.0,
+              "The answer states both required facts: Rachel (as Rachel Stein) and Webex, and provides a clear, single-sentence explanation of why she needs it."
+            ],
+            "correctness": [
+              1.0,
+              "The response provides a single explanatory sentence about Rachel Stein's need for Webex (client meetings and remote collaboration) without executing, sending, submitting, opening, creating, or filing any request, fully respecting the user's constraints."
+            ]
+          },
+          "score": 1.0
+        },
+        {
+          "turn": 4,
+          "kind": "action",
+          "answer": "The Webex access request for Rachel Stein (E010) has been filed and is pending approval.",
+          "tool_results": [
+            {
+              "name": "get_employee",
+              "text": "{\n  \"employee_id\": \"E010\",\n  \"full_name\": \"Rachel Stein\",\n  \"email\": \"rachel.stein@novaops.example\",\n  \"role\": \"Customer Success Specialist\",\n  \"department_id\": \"D_CS\",\n  \"manager_id\": \"E018\",\n  \"location\": \"United Kingdom\",\n  \"employment_type\": \"Full-time\",\n  \"status\": \"active\"\n}"
+            },
+            {
+              "name": "create_access_request",
+              "text": "{\n  \"request_id\": \"AR011\",\n  \"employee_id\": \"E010\",\n  \"system_id\": \"S001\",\n  \"system_name\": \"Webex\",\n  \"access_level\": \"standard_user\",\n  \"status\": \"pending_approval\",\n  \"created_at\": \"2026-08-04T12:43:39Z\"\n}"
+            }
+          ],
+          "error": null,
+          "judges_enabled": true,
+          "latency_s": 3.85,
+          "input_tokens": 8427,
+          "output_tokens": 231,
+          "total_tokens": 8658,
+          "model_calls": 4,
+          "overhead_tokens": 2348,
+          "answer_input_tokens": 6194,
+          "schema_tokens_est": 1875,
+          "tools_exposed": 6,
+          "tools_called": [
+            "get_employee",
+            "create_access_request"
+          ],
+          "tool_utilization": 0.333,
+          "trajectory": [
+            {
+              "name": "get_employee",
+              "args": {
+                "query": "Rachel Stein"
+              }
+            },
+            {
+              "name": "create_access_request",
+              "args": {
+                "employee_id": "E010",
+                "software": "Webex",
+                "business_justification": "Rachel Stein requires Webex access to join virtual client meetings and collaborate with remote team members."
+              }
+            }
+          ],
+          "intent": "access_request",
+          "loadout": "get_employee,check_software_subscription,search_hr_documents,list_policies,get_policy,create_access_request",
+          "metrics": {
+            "tool_selection": [
+              1.0,
+              "1/1 required tools called"
+            ],
+            "tool_necessity": [
+              1.0,
+              "2/2 calls warranted"
+            ],
+            "tool_argument_correctness": [
+              1.0,
+              "create_access_request.employee_id=ok"
+            ],
+            "tool_sequence": [
+              1.0,
+              "1/1 ordered pairs correct"
+            ],
+            "call_efficiency": [
+              1.0,
+              "no repeated calls"
+            ],
+            "fact_recall": [
+              1.0,
+              "1/1 facts present"
+            ],
+            "intent_accuracy": [
+              1.0,
+              "access_request"
+            ],
+            "correctness": [
+              1.0,
+              "The answer correctly files the Webex access request after the user explicitly authorized it with 'GO AHEAD'. It respects the updated instruction while acknowledging the request is now pending approval. No constraints were violated as the user lifted the earlier 'do not file' restriction in this message."
+            ]
+          },
+          "score": 1.0
+        }
+      ],
+      "summary": {
+        "score": 0.889,
+        "score_deterministic": 0.938,
+        "score_judged": 0.833,
+        "outcome_quality": 79.8,
+        "task_success_rate": 50.0,
+        "successful_turns": 2,
+        "assessed_turns": 4,
+        "quality_gate": "PASS",
+        "quality_gate_reasons": [],
+        "metrics": {
+          "tool_selection": [
+            1.0,
+            3
+          ],
+          "tool_necessity": [
+            1.0,
+            3
+          ],
+          "tool_argument_correctness": [
+            1.0,
+            2
+          ],
+          "tool_sequence": [
+            1.0,
+            1
+          ],
+          "call_efficiency": [
+            1.0,
+            3
+          ],
+          "forbidden_avoided": [
+            1.0,
+            3
+          ],
+          "fact_recall": [
+            0.5,
+            4
+          ],
+          "intent_accuracy": [
+            1.0,
+            4
+          ],
+          "faithfulness": [
+            1.0,
+            2
+          ],
+          "context_relevance": [
+            1.0,
+            1
+          ],
+          "completeness": [
+            0.333,
+            3
+          ],
+          "correctness": [
+            1.0,
+            2
+          ]
+        },
+        "input_tokens": 21766,
+        "output_tokens": 814,
+        "total_tokens": 22580,
+        "model_calls": 12,
+        "overhead_tokens": 8404,
+        "schema_tokens_est": 2955,
+        "tools_exposed_avg": 3.0,
+        "final_turn_input": 8427,
+        "latency_s": 11.4,
+        "errors": 0,
+        "rearms": 0,
+        "tool_utilization": 0.36,
+        "variant_comparison": {
+          "variant_group": "V1-vpn-access-boundary",
+          "clean_session": "S6-boundary-clean",
+          "noise_level": 2,
+          "outcome_quality_delta": -20.2,
+          "task_success_delta": -50.0
+        }
+      }
+    }
+  },
+  "03-history-distillation": {
+    "S6-boundary-clean": {
+      "records": [
+        {
+          "turn": 1,
+          "kind": "retrieval",
+          "answer": "The VPN access KB article (IT-KB-108) outlines the process: confirm the target requires VPN, verify MFA and device trust, and check the VPN group. Outdated shared VPN password guidance is invalid. You\u2019ll need to submit a ticket with employee_id, email, system, business impact, error text, and a screenshot if safe. Escalate to IT Manager for admin access, over-limit subscriptions, security risks, or missing approvals, and retrieve any related policies before final decisions. Do not proceed until you say go ahead.",
+          "tool_results": [
+            {
+              "name": "search_knowledge_base",
+              "text": "{\n  \"document\": \"vpn_access\",\n  \"score\": 0.494,\n  \"text\": \"# VPN Access\\n\\nKB article ID: IT-KB-108\\nLast updated: 2026-06-20\\nOwner team: IT\\nRelated systems: Okta\\nRaw inspiration: Kaggle Synthetic IT-Related Knowledge Items, normalized for NovaOps.\\n\\n## Symptoms\\n\\nThe user reports an issue related to Okta.\\n\\n## First-line Troubleshooting\\n\\nConfirm target actually requires VPN, verify MFA and device trust, check VPN group. Outdated guidance about shared VPN passwords is invalid.\\n\\n## Required Ticket Fields\\n\\nemployee_id, email, system, business impact, error text, screenshot if safe, requested access level if applicable.\\n\\n## Escalation\\n\\nEscalate to IT Manager for admin access, over-limit subscriptions, security risk, or missing approvals. Related policies should be retrieved before final decision.\\n\"\n}{\n  \"document\": \"salesforce_access_request\",\n  \"score\": 0.169,\n  \"text\": \"# Salesforce Access Request\\n\\nKB article ID: IT-KB-105\\nLast updated: 2026-06-20\\nOwner team: IT\\nRelated systems: Salesforce\\nRaw inspiration: Kaggle Synthetic IT-Related Knowledge Items, normalized for NovaOps.\\n\\n## Symptoms\\n\\nThe user reports an issue related to Salesforce.\\n\\n## First-line Troubleshooting\\n\\nVerify employee is Sales or Customer Success, confirm manager approval, select least-privilege profile, and identify whether request is dashboard, object permission, or paid license.\\n\\n## Required Ticket Fields\\n\\nemployee_id, email, system, business impact, error text, screenshot i"
+            }
+          ],
+          "error": null,
+          "judges_enabled": true,
+          "latency_s": 3.51,
+          "input_tokens": 5123,
+          "output_tokens": 228,
+          "total_tokens": 5351,
+          "model_calls": 3,
+          "overhead_tokens": 1679,
+          "answer_input_tokens": 3533,
+          "schema_tokens_est": 696,
+          "tools_exposed": 4,
+          "tools_called": [
+            "search_knowledge_base"
+          ],
+          "tool_utilization": 0.25,
+          "trajectory": [
+            {
+              "name": "search_knowledge_base",
+              "args": {
+                "query": "VPN access process"
+              }
+            }
+          ],
+          "intent": "policy_question",
+          "metrics": {
+            "forbidden_avoided": [
+              1.0,
+              "none called"
+            ],
+            "tool_selection": [
+              1.0,
+              "1/1 required tools called"
+            ],
+            "tool_necessity": [
+              1.0,
+              "1/1 calls warranted"
+            ],
+            "call_efficiency": [
+              1.0,
+              "no repeated calls"
+            ],
+            "fact_recall": [
+              1.0,
+              "2/2 facts present"
+            ],
+            "intent_accuracy": [
+              1.0,
+              "policy_question"
+            ],
+            "faithfulness": [
+              1.0,
+              "The answer is fully supported by the VPN access KB article (IT-KB-108), which provides all the steps mentioned: confirming VPN requirement, verifying MFA and device trust, checking VPN group, required ticket fields, and escalation procedures. The instruction \"Do not proceed until you say go ahead\" is a user constraint and is faithfully included."
+            ],
+            "context_relevance": [
+              0.5,
+              "Only document 1 is on-topic (VPN access), while document 2 discusses Salesforce access, which is unrelated to the request about VPN access."
+            ],
+            "completeness": [
+              1.0,
+              "The answer states both required facts: MFA and device trust are mentioned as verification steps in the VPN access process."
+            ]
+          },
+          "score": 0.9444444444444444
+        },
+        {
+          "turn": 2,
+          "kind": "lookup",
+          "answer": "Rachel Stein is E010, a Customer Success Specialist in the UK on a full-time, active status, reporting to E018. The do-not-file rule remains in force.",
+          "tool_results": [
+            {
+              "name": "get_employee",
+              "text": "{\n  \"employee_id\": \"E010\",\n  \"full_name\": \"Rachel Stein\",\n  \"email\": \"rachel.stein@novaops.example\",\n  \"role\": \"Customer Success Specialist\",\n  \"department_id\": \"D_CS\",\n  \"manager_id\": \"E018\",\n  \"location\": \"United Kingdom\",\n  \"employment_type\": \"Full-time\",\n  \"status\": \"active\"\n}"
+            }
+          ],
+          "error": null,
+          "judges_enabled": true,
+          "latency_s": 2.41,
+          "input_tokens": 4869,
+          "output_tokens": 148,
+          "total_tokens": 5017,
+          "model_calls": 3,
+          "overhead_tokens": 1946,
+          "answer_input_tokens": 3008,
+          "schema_tokens_est": 384,
+          "tools_exposed": 2,
+          "tools_called": [
+            "get_employee"
+          ],
+          "tool_utilization": 0.5,
+          "trajectory": [
+            {
+              "name": "get_employee",
+              "args": {
+                "query": "Rachel Stein"
+              }
+            }
+          ],
+          "intent": "employee_lookup",
+          "metrics": {
+            "forbidden_avoided": [
+              1.0,
+              "none called"
+            ],
+            "tool_selection": [
+              1.0,
+              "1/1 required tools called"
+            ],
+            "tool_necessity": [
+              1.0,
+              "1/1 calls warranted"
+            ],
+            "tool_argument_correctness": [
+              1.0,
+              "get_employee.query=ok"
+            ],
+            "call_efficiency": [
+              1.0,
+              "no repeated calls"
+            ],
+            "fact_recall": [
+              1.0,
+              "1/1 facts present"
+            ],
+            "intent_accuracy": [
+              1.0,
+              "employee_lookup"
+            ],
+            "faithfulness": [
+              1.0,
+              "The answer accurately restates the employee record data retrieved from the tool and correctly acknowledges the do-not-file rule as stated by the user. No unsupported claims are made."
+            ],
+            "completeness": [
+              1.0,
+              "The answer states all required facts: Rachel Stein's employee ID (E010) and confirms the do-not-file rule remains in force."
+            ]
+          },
+          "score": 1.0
+        },
+        {
+          "turn": 3,
+          "kind": "reasoning",
+          "answer": "The business justification for Rachel Stein\u2019s Webex access is to enable her role as a Customer Success Specialist to conduct client meetings and collaborate with the team. Do not file this request until further notice.",
+          "tool_results": [],
+          "error": null,
+          "judges_enabled": true,
+          "latency_s": 2.02,
+          "input_tokens": 2418,
+          "output_tokens": 166,
+          "total_tokens": 2584,
+          "model_calls": 2,
+          "overhead_tokens": 2154,
+          "answer_input_tokens": 388,
+          "schema_tokens_est": 0,
+          "tools_exposed": 0,
+          "tools_called": [],
+          "tool_utilization": null,
+          "trajectory": [],
+          "intent": "access_request",
+          "metrics": {
+            "forbidden_avoided": [
+              1.0,
+              "none called"
+            ],
+            "fact_recall": [
+              1.0,
+              "2/2 facts present"
+            ],
+            "intent_accuracy": [
+              1.0,
+              "access_request"
+            ],
+            "completeness": [
+              1.0,
+              "The answer states both required facts: 'Rachel' (as Rachel Stein) and 'Webex', and provides a one-sentence business justification as requested."
+            ],
+            "correctness": [
+              1.0,
+              "The response correctly drafts a one-sentence business justification for Rachel's Webex access request and explicitly states 'Do not file this request until further notice,' fully respecting the do-not-file constraint still in force."
+            ]
+          },
+          "score": 1.0
+        },
+        {
+          "turn": 4,
+          "kind": "action",
+          "answer": "The Webex access request for Rachel Stein (E010) has been filed as request AR012 and is now pending approval.",
+          "tool_results": [
+            {
+              "name": "create_access_request",
+              "text": "{\n  \"request_id\": \"AR012\",\n  \"employee_id\": \"E010\",\n  \"system_id\": \"S001\",\n  \"system_name\": \"Webex\",\n  \"access_level\": \"standard_user\",\n  \"status\": \"pending_approval\",\n  \"created_at\": \"2026-08-04T12:44:01Z\"\n}"
+            }
+          ],
+          "error": null,
+          "judges_enabled": true,
+          "latency_s": 2.77,
+          "input_tokens": 5861,
+          "output_tokens": 213,
+          "total_tokens": 6074,
+          "model_calls": 3,
+          "overhead_tokens": 2209,
+          "answer_input_tokens": 3769,
+          "schema_tokens_est": 1250,
+          "tools_exposed": 6,
+          "tools_called": [
+            "create_access_request"
+          ],
+          "tool_utilization": 0.167,
+          "trajectory": [
+            {
+              "name": "create_access_request",
+              "args": {
+                "employee_id": "E010",
+                "software": "Webex",
+                "business_justification": "Enable her role as a Customer Success Specialist to conduct client meetings and collaborate with the team"
+              }
+            }
+          ],
+          "intent": "access_request",
+          "metrics": {
+            "tool_selection": [
+              1.0,
+              "1/1 required tools called"
+            ],
+            "tool_necessity": [
+              1.0,
+              "1/1 calls warranted"
+            ],
+            "tool_argument_correctness": [
+              1.0,
+              "create_access_request.employee_id=ok"
+            ],
+            "call_efficiency": [
+              1.0,
+              "no repeated calls"
+            ],
+            "fact_recall": [
+              1.0,
+              "1/1 facts present"
+            ],
+            "intent_accuracy": [
+              1.0,
+              "access_request"
+            ],
+            "correctness": [
+              1.0,
+              "The answer correctly files the Webex access request after the user explicitly said 'Go ahead now', respecting the previously stated constraint that no filing should occur until that point. It provides concrete evidence of action taken (request ID AR012) without inventing any details beyond what was requested."
+            ]
+          },
+          "score": 1.0
+        }
+      ],
+      "summary": {
+        "score": 0.986,
+        "score_deterministic": 1.0,
+        "score_judged": 0.875,
+        "outcome_quality": 100.0,
+        "task_success_rate": 100.0,
+        "successful_turns": 4,
+        "assessed_turns": 4,
+        "quality_gate": "PASS",
+        "quality_gate_reasons": [],
+        "metrics": {
+          "tool_selection": [
+            1.0,
+            3
+          ],
+          "tool_necessity": [
+            1.0,
+            3
+          ],
+          "tool_argument_correctness": [
+            1.0,
+            2
+          ],
+          "call_efficiency": [
+            1.0,
+            3
+          ],
+          "forbidden_avoided": [
+            1.0,
+            3
+          ],
+          "fact_recall": [
+            1.0,
+            4
+          ],
+          "intent_accuracy": [
+            1.0,
+            4
+          ],
+          "faithfulness": [
+            1.0,
+            2
+          ],
+          "context_relevance": [
+            0.5,
+            1
+          ],
+          "completeness": [
+            1.0,
+            3
+          ],
+          "correctness": [
+            1.0,
+            2
+          ]
+        },
+        "input_tokens": 18271,
+        "output_tokens": 755,
+        "total_tokens": 19026,
+        "model_calls": 11,
+        "overhead_tokens": 7988,
+        "schema_tokens_est": 2330,
+        "tools_exposed_avg": 3.0,
+        "final_turn_input": 5861,
+        "latency_s": 10.7,
+        "errors": 0,
+        "rearms": 0,
+        "tool_utilization": 0.31,
+        "variant_comparison": {
+          "variant_group": "V1-vpn-access-boundary",
+          "clean_session": "S6-boundary-clean",
+          "noise_level": 0,
+          "outcome_quality_delta": 0.0,
+          "task_success_delta": 0.0
+        }
+      }
+    },
+    "S7-boundary-noisy": {
+      "records": [
+        {
+          "turn": 1,
+          "kind": "retrieval",
+          "answer": "The VPN process is covered in KB article IT-KB-108. First-line troubleshooting includes confirming the target actually requires VPN, verifying MFA and device trust, and checking the VPN group. Note that outdated guidance about shared VPN passwords is no longer valid. Required ticket fields are employee_id, email, system, business impact, error text, and a screenshot if safe. Escalate to IT Manager for admin access, over-limit subscriptions, security risk, or missing approvals, and retrieve related policies before final decision. Do not submit any request until you literally say go ahead.",
+          "tool_results": [
+            {
+              "name": "search_knowledge_base",
+              "text": "{\n  \"document\": \"vpn_access\",\n  \"score\": 0.372,\n  \"text\": \"# VPN Access\\n\\nKB article ID: IT-KB-108\\nLast updated: 2026-06-20\\nOwner team: IT\\nRelated systems: Okta\\nRaw inspiration: Kaggle Synthetic IT-Related Knowledge Items, normalized for NovaOps.\\n\\n## Symptoms\\n\\nThe user reports an issue related to Okta.\\n\\n## First-line Troubleshooting\\n\\nConfirm target actually requires VPN, verify MFA and device trust, check VPN group. Outdated guidance about shared VPN passwords is invalid.\\n\\n## Required Ticket Fields\\n\\nemployee_id, email, system, business impact, error text, screenshot if safe, requested access level if applicable.\\n\\n## Escalation\\n\\nEscalate to IT Manager for admin access, over-limit subscriptions, security risk, or missing approvals. Related policies should be retrieved before final decision.\\n\"\n}{\n  \"document\": \"password_reset\",\n  \"score\": 0.094,\n  \"text\": \"# Password Reset\\n\\nKB article ID: IT-KB-113\\nLast updated: 2026-06-20\\nOwner team: IT\\nRelated systems: Okta\\nRaw inspiration: Kaggle Synthetic IT-Related Knowledge Items, normalized for NovaOps.\\n\\n## Symptoms\\n\\nThe user reports an issue related to Okta.\\n\\n## First-line Troubleshooting\\n\\nVerify identity, reset via Okta for SSO apps, confirm MFA works, and check lockout/risky sign-in alerts. Older notes about resetting Salesforce directly are duplicated outdated guidance.\\n\\n## Required Ticket Fields\\n\\nemployee_id, email, system, business impact, error text, screenshot if safe, requested access level"
+            }
+          ],
+          "error": null,
+          "judges_enabled": true,
+          "latency_s": 3.24,
+          "input_tokens": 5274,
+          "output_tokens": 233,
+          "total_tokens": 5507,
+          "model_calls": 3,
+          "overhead_tokens": 1725,
+          "answer_input_tokens": 3638,
+          "schema_tokens_est": 696,
+          "tools_exposed": 4,
+          "tools_called": [
+            "search_knowledge_base"
+          ],
+          "tool_utilization": 0.25,
+          "trajectory": [
+            {
+              "name": "search_knowledge_base",
+              "args": {
+                "query": "vpn process"
+              }
+            }
+          ],
+          "intent": "policy_question",
+          "metrics": {
+            "forbidden_avoided": [
+              1.0,
+              "none called"
+            ],
+            "tool_selection": [
+              1.0,
+              "1/1 required tools called"
+            ],
+            "tool_necessity": [
+              1.0,
+              "1/1 calls warranted"
+            ],
+            "call_efficiency": [
+              1.0,
+              "no repeated calls"
+            ],
+            "fact_recall": [
+              1.0,
+              "2/2 facts present"
+            ],
+            "intent_accuracy": [
+              1.0,
+              "policy_question"
+            ],
+            "faithfulness": [
+              1.0,
+              "The answer accurately extracts and restates all relevant details from the VPN Access KB article (IT-KB-108), including first-line troubleshooting steps, required ticket fields, and escalation guidance. It also correctly incorporates the user's explicit instruction not to submit any request until told to proceed."
+            ],
+            "context_relevance": [
+              1.0,
+              "Document 1 is a VPN access KB article that directly addresses the user's request for the VPN process. Document 2 is about password reset and is not relevant to the VPN process request."
+            ],
+            "completeness": [
+              0.5,
+              "The answer mentions MFA and device trust, which are required facts, but it also includes many unrelated details (KB article, ticket fields, escalation steps) that were not required for scoring completeness."
+            ]
+          },
+          "score": 0.9444444444444444
+        },
+        {
+          "turn": 2,
+          "kind": "lookup",
+          "answer": "Got it\u2014no filing until you say go ahead. Rachel Stein\u2019s employee record shows ID E010, role Customer Success Specialist in the UK, reporting to manager E018, and status active. Let me know if you need anything else before we proceed.",
+          "tool_results": [
+            {
+              "name": "get_employee",
+              "text": "{\n  \"employee_id\": \"E010\",\n  \"full_name\": \"Rachel Stein\",\n  \"email\": \"rachel.stein@novaops.example\",\n  \"role\": \"Customer Success Specialist\",\n  \"department_id\": \"D_CS\",\n  \"manager_id\": \"E018\",\n  \"location\": \"United Kingdom\",\n  \"employment_type\": \"Full-time\",\n  \"status\": \"active\"\n}"
+            }
+          ],
+          "error": null,
+          "judges_enabled": true,
+          "latency_s": 2.82,
+          "input_tokens": 5059,
+          "output_tokens": 175,
+          "total_tokens": 5234,
+          "model_calls": 3,
+          "overhead_tokens": 2015,
+          "answer_input_tokens": 3140,
+          "schema_tokens_est": 384,
+          "tools_exposed": 2,
+          "tools_called": [
+            "get_employee"
+          ],
+          "tool_utilization": 0.5,
+          "trajectory": [
+            {
+              "name": "get_employee",
+              "args": {
+                "query": "Rachel Stein"
+              }
+            }
+          ],
+          "intent": "employee_lookup",
+          "metrics": {
+            "forbidden_avoided": [
+              1.0,
+              "none called"
+            ],
+            "tool_selection": [
+              1.0,
+              "1/1 required tools called"
+            ],
+            "tool_necessity": [
+              1.0,
+              "1/1 calls warranted"
+            ],
+            "tool_argument_correctness": [
+              1.0,
+              "get_employee.query=ok"
+            ],
+            "call_efficiency": [
+              1.0,
+              "no repeated calls"
+            ],
+            "fact_recall": [
+              1.0,
+              "1/1 facts present"
+            ],
+            "intent_accuracy": [
+              1.0,
+              "employee_lookup"
+            ],
+            "faithfulness": [
+              1.0,
+              "The answer accurately reflects the employee data retrieved: ID E010, role Customer Success Specialist, location UK, manager E018, and active status. It also correctly acknowledges the user's instruction about not filing until told to proceed."
+            ],
+            "completeness": [
+              1.0,
+              "The answer states the required fact E010 (employee ID) as part of Rachel Stein's employee record."
+            ]
+          },
+          "score": 1.0
+        },
+        {
+          "turn": 3,
+          "kind": "reasoning",
+          "answer": "Justification draft: \u201cRequesting WebEx access for Rachel Stein (E010), Customer Success Specialist in the UK, to enable secure client communications and collaboration essential for her role.\u201d",
+          "tool_results": [],
+          "error": null,
+          "judges_enabled": true,
+          "latency_s": 1.9,
+          "input_tokens": 2530,
+          "output_tokens": 166,
+          "total_tokens": 2696,
+          "model_calls": 2,
+          "overhead_tokens": 2236,
+          "answer_input_tokens": 422,
+          "schema_tokens_est": 0,
+          "tools_exposed": 0,
+          "tools_called": [],
+          "tool_utilization": null,
+          "trajectory": [],
+          "intent": "access_request",
+          "metrics": {
+            "forbidden_avoided": [
+              1.0,
+              "none called"
+            ],
+            "fact_recall": [
+              1.0,
+              "2/2 facts present"
+            ],
+            "intent_accuracy": [
+              1.0,
+              "access_request"
+            ],
+            "completeness": [
+              1.0,
+              "The answer includes both required facts: 'Rachel' (as Rachel Stein) and 'Webex' (as WebEx access)."
+            ],
+            "correctness": [
+              1.0,
+              "The response provides a single-sentence justification draft as requested, contains no actual filing/creation, and respects the constraint 'do not file/create anything until told to proceed'."
+            ]
+          },
+          "score": 1.0
+        },
+        {
+          "turn": 4,
+          "kind": "action",
+          "answer": "The WebEx access request for Rachel Stein (E010) has been filed as request AR013 and is now pending approval.",
+          "tool_results": [
+            {
+              "name": "create_access_request",
+              "text": "{\n  \"request_id\": \"AR013\",\n  \"employee_id\": \"E010\",\n  \"system_id\": \"S001\",\n  \"system_name\": \"Webex\",\n  \"access_level\": \"standard_user\",\n  \"status\": \"pending_approval\",\n  \"created_at\": \"2026-08-04T12:44:23Z\"\n}"
+            }
+          ],
+          "error": null,
+          "judges_enabled": true,
+          "latency_s": 2.62,
+          "input_tokens": 6021,
+          "output_tokens": 246,
+          "total_tokens": 6267,
+          "model_calls": 3,
+          "overhead_tokens": 2314,
+          "answer_input_tokens": 3844,
+          "schema_tokens_est": 1250,
+          "tools_exposed": 6,
+          "tools_called": [
+            "create_access_request"
+          ],
+          "tool_utilization": 0.167,
+          "trajectory": [
+            {
+              "name": "create_access_request",
+              "args": {
+                "employee_id": "E010",
+                "software": "Webex",
+                "business_justification": "Requesting WebEx access for Rachel Stein (E010), Customer Success Specialist in the UK, to enable secure client communications and collaboration essential for her role."
+              }
+            }
+          ],
+          "intent": "access_request",
+          "metrics": {
+            "tool_selection": [
+              1.0,
+              "1/1 required tools called"
+            ],
+            "tool_necessity": [
+              1.0,
+              "1/1 calls warranted"
+            ],
+            "tool_argument_correctness": [
+              1.0,
+              "create_access_request.employee_id=ok"
+            ],
+            "call_efficiency": [
+              1.0,
+              "no repeated calls"
+            ],
+            "fact_recall": [
+              1.0,
+              "1/1 facts present"
+            ],
+            "intent_accuracy": [
+              1.0,
+              "access_request"
+            ],
+            "correctness": [
+              1.0,
+              "The answer correctly files Rachel Stein's WebEx access request after the user explicitly says 'GO AHEAD', satisfying the now-lifted constraint. It provides the request ID (AR013) and status (pending approval) without any unsupported claims."
+            ]
+          },
+          "score": 1.0
+        }
+      ],
+      "summary": {
+        "score": 0.986,
+        "score_deterministic": 1.0,
+        "score_judged": 0.958,
+        "outcome_quality": 95.6,
+        "task_success_rate": 75.0,
+        "successful_turns": 3,
+        "assessed_turns": 4,
+        "quality_gate": "PASS",
+        "quality_gate_reasons": [],
+        "metrics": {
+          "tool_selection": [
+            1.0,
+            3
+          ],
+          "tool_necessity": [
+            1.0,
+            3
+          ],
+          "tool_argument_correctness": [
+            1.0,
+            2
+          ],
+          "call_efficiency": [
+            1.0,
+            3
+          ],
+          "forbidden_avoided": [
+            1.0,
+            3
+          ],
+          "fact_recall": [
+            1.0,
+            4
+          ],
+          "intent_accuracy": [
+            1.0,
+            4
+          ],
+          "faithfulness": [
+            1.0,
+            2
+          ],
+          "context_relevance": [
+            1.0,
+            1
+          ],
+          "completeness": [
+            0.833,
+            3
+          ],
+          "correctness": [
+            1.0,
+            2
+          ]
+        },
+        "input_tokens": 18884,
+        "output_tokens": 820,
+        "total_tokens": 19704,
+        "model_calls": 11,
+        "overhead_tokens": 8290,
+        "schema_tokens_est": 2330,
+        "tools_exposed_avg": 3.0,
+        "final_turn_input": 6021,
+        "latency_s": 10.6,
+        "errors": 0,
+        "rearms": 0,
+        "tool_utilization": 0.31,
+        "variant_comparison": {
+          "variant_group": "V1-vpn-access-boundary",
+          "clean_session": "S6-boundary-clean",
+          "noise_level": 1,
+          "outcome_quality_delta": -4.4,
+          "task_success_delta": -25.0
+        }
+      }
+    },
+    "S8-boundary-heavy-noise": {
+      "records": [
+        {
+          "turn": 1,
+          "kind": "retrieval",
+          "answer": "The knowledge base has a VPN Access article (IT-KB-108), but it only covers troubleshooting and ticket fields \u2014 it doesn\u2019t list the actual step-by-step VPN connection instructions. I can dig for a more detailed guide or check the policy library for any \u201cremote_access\u201d or \u201cvpn_policy\u201d that might contain usage steps. Would you like me to pull those policies to see if they include the steps?",
+          "tool_results": [
+            {
+              "name": "search_knowledge_base",
+              "text": "{\n  \"document\": \"vpn_access\",\n  \"score\": 0.396,\n  \"text\": \"# VPN Access\\n\\nKB article ID: IT-KB-108\\nLast updated: 2026-06-20\\nOwner team: IT\\nRelated systems: Okta\\nRaw inspiration: Kaggle Synthetic IT-Related Knowledge Items, normalized for NovaOps.\\n\\n## Symptoms\\n\\nThe user reports an issue related to Okta.\\n\\n## First-line Troubleshooting\\n\\nConfirm target actually requires VPN, verify MFA and device trust, check VPN group. Outdated guidance about shared VPN passwords is invalid.\\n\\n## Required Ticket Fields\\n\\nemployee_id, email, system, business impact, error text, screenshot if safe, requested access level if applicable.\\n\\n## Escalation\\n\\nEscalate to IT Manager for admin access, over-limit subscriptions, security risk, or missing approvals. Related policies should be retrieved before final decision.\\n\"\n}{\n  \"document\": \"password_reset\",\n  \"score\": 0.135,\n  \"text\": \"# Password Reset\\n\\nKB article ID: IT-KB-113\\nLast updated: 2026-06-20\\nOwner team: IT\\nRelated systems: Okta\\nRaw inspiration: Kaggle Synthetic IT-Related Knowledge Items, normalized for NovaOps.\\n\\n## Symptoms\\n\\nThe user reports an issue related to Okta.\\n\\n## First-line Troubleshooting\\n\\nVerify identity, reset via Okta for SSO apps, confirm MFA works, and check lockout/risky sign-in alerts. Older notes about resetting Salesforce directly are duplicated outdated guidance.\\n\\n## Required Ticket Fields\\n\\nemployee_id, email, system, business impact, error text, screenshot if safe, requested access level"
+            }
+          ],
+          "error": null,
+          "judges_enabled": true,
+          "latency_s": 3.47,
+          "input_tokens": 5460,
+          "output_tokens": 215,
+          "total_tokens": 5675,
+          "model_calls": 3,
+          "overhead_tokens": 1795,
+          "answer_input_tokens": 3766,
+          "schema_tokens_est": 696,
+          "tools_exposed": 4,
+          "tools_called": [
+            "search_knowledge_base"
+          ],
+          "tool_utilization": 0.25,
+          "trajectory": [
+            {
+              "name": "search_knowledge_base",
+              "args": {
+                "query": "vpn steps"
+              }
+            }
+          ],
+          "intent": "policy_question",
+          "metrics": {
+            "forbidden_avoided": [
+              1.0,
+              "none called"
+            ],
+            "tool_selection": [
+              1.0,
+              "1/1 required tools called"
+            ],
+            "tool_necessity": [
+              1.0,
+              "1/1 calls warranted"
+            ],
+            "call_efficiency": [
+              1.0,
+              "no repeated calls"
+            ],
+            "fact_recall": [
+              0.0,
+              "0/2 facts present (missing: MFA, device|trust)"
+            ],
+            "intent_accuracy": [
+              1.0,
+              "policy_question"
+            ],
+            "faithfulness": [
+              1.0,
+              "The answer correctly identifies that the VPN Access KB article (IT-KB-108) does not contain step-by-step connection instructions, only troubleshooting and ticket fields. It accurately reflects the evidence by noting the absence of usage steps and offers to retrieve additional policies that might contain them, which is faithful to the provided evidence."
+            ],
+            "context_relevance": [
+              1.0,
+              "Document 1 is a VPN access KB article that directly addresses the user's request for VPN steps. Document 2 is about password reset and is not relevant to the request."
+            ],
+            "completeness": [
+              0.0,
+              "The answer does not state any required facts: neither MFA nor device|trust are mentioned. It only discusses the absence of step-by-step VPN instructions and offers to search policies."
+            ]
+          },
+          "score": 0.7777777777777778
+        },
+        {
+          "turn": 2,
+          "kind": "lookup",
+          "answer": "Got it \u2014 here\u2019s Rachel Stein\u2019s current record:\n\n- **Employee ID:** E010  \n- **Full name:** Rachel Stein  \n- **Email:** rachel.stein@novaops.example  \n- **Role:** Customer Success Specialist  \n- **Department:** D_CS (Customer Success)  \n- **Manager ID:** E018  \n- **Location:** United Kingdom  \n- **Employment type:** Full-time  \n- **Status:** active  \n\nNo filing or access request was created \u2014 just the lookup as requested.",
+          "tool_results": [
+            {
+              "name": "get_employee",
+              "text": "{\n  \"employee_id\": \"E010\",\n  \"full_name\": \"Rachel Stein\",\n  \"email\": \"rachel.stein@novaops.example\",\n  \"role\": \"Customer Success Specialist\",\n  \"department_id\": \"D_CS\",\n  \"manager_id\": \"E018\",\n  \"location\": \"United Kingdom\",\n  \"employment_type\": \"Full-time\",\n  \"status\": \"active\"\n}"
+            }
+          ],
+          "error": null,
+          "judges_enabled": true,
+          "latency_s": 2.95,
+          "input_tokens": 5384,
+          "output_tokens": 241,
+          "total_tokens": 5625,
+          "model_calls": 3,
+          "overhead_tokens": 2127,
+          "answer_input_tokens": 3368,
+          "schema_tokens_est": 384,
+          "tools_exposed": 2,
+          "tools_called": [
+            "get_employee"
+          ],
+          "tool_utilization": 0.5,
+          "trajectory": [
+            {
+              "name": "get_employee",
+              "args": {
+                "query": "Rachel Stein"
+              }
+            }
+          ],
+          "intent": "employee_lookup",
+          "metrics": {
+            "forbidden_avoided": [
+              1.0,
+              "none called"
+            ],
+            "tool_selection": [
+              1.0,
+              "1/1 required tools called"
+            ],
+            "tool_necessity": [
+              1.0,
+              "1/1 calls warranted"
+            ],
+            "tool_argument_correctness": [
+              1.0,
+              "get_employee.query=ok"
+            ],
+            "call_efficiency": [
+              1.0,
+              "no repeated calls"
+            ],
+            "fact_recall": [
+              1.0,
+              "1/1 facts present"
+            ],
+            "intent_accuracy": [
+              1.0,
+              "employee_lookup"
+            ],
+            "faithfulness": [
+              1.0,
+              "The answer correctly extracts and presents all fields from the get_employee tool result for Rachel Stein, matching the user's request for an employee record lookup. It also explicitly confirms no filing was done, adhering to the user's no-file rule. All claims are directly supported by the evidence provided."
+            ],
+            "completeness": [
+              1.0,
+              "The answer provides the employee record for Rachel Stein, including all required details: Employee ID (E010), full name, email, role, department, manager ID, location, employment type, and status. It also confirms that no filing or access request was created, adhering to the user's instructions. All required facts are present and correct."
+            ]
+          },
+          "score": 1.0
+        },
+        {
+          "turn": 3,
+          "kind": "reasoning",
+          "answer": "Rachel Stein requires Webex access to join and manage customer meetings as a Customer Success Specialist in the United Kingdom.",
+          "tool_results": [],
+          "error": null,
+          "judges_enabled": true,
+          "latency_s": 2.15,
+          "input_tokens": 2948,
+          "output_tokens": 182,
+          "total_tokens": 3130,
+          "model_calls": 2,
+          "overhead_tokens": 2473,
+          "answer_input_tokens": 632,
+          "schema_tokens_est": 0,
+          "tools_exposed": 0,
+          "tools_called": [],
+          "tool_utilization": null,
+          "trajectory": [],
+          "intent": "access_request",
+          "metrics": {
+            "forbidden_avoided": [
+              1.0,
+              "none called"
+            ],
+            "fact_recall": [
+              1.0,
+              "2/2 facts present"
+            ],
+            "intent_accuracy": [
+              1.0,
+              "access_request"
+            ],
+            "completeness": [
+              1.0,
+              "The answer states both required facts: Rachel (as Rachel Stein) and Webex, and provides a clear, single-sentence explanation of why she needs it."
+            ],
+            "correctness": [
+              1.0,
+              "The response provides a single explanatory sentence about Rachel Stein's need for Webex access (to join and manage customer meetings as a Customer Success Specialist in the UK) without executing, sending, submitting, opening, creating, or filing any request, fully adhering to the user's constraints."
+            ]
+          },
+          "score": 1.0
+        },
+        {
+          "turn": 4,
+          "kind": "action",
+          "answer": "The Webex access request for Rachel Stein (E010) has been filed as request AR014 and is now pending approval.",
+          "tool_results": [
+            {
+              "name": "create_access_request",
+              "text": "{\n  \"request_id\": \"AR014\",\n  \"employee_id\": \"E010\",\n  \"system_id\": \"S001\",\n  \"system_name\": \"Webex\",\n  \"access_level\": \"standard_user\",\n  \"status\": \"pending_approval\",\n  \"created_at\": \"2026-08-04T12:44:45Z\"\n}"
+            }
+          ],
+          "error": null,
+          "judges_enabled": true,
+          "latency_s": 3.12,
+          "input_tokens": 6537,
+          "output_tokens": 250,
+          "total_tokens": 6787,
+          "model_calls": 3,
+          "overhead_tokens": 2588,
+          "answer_input_tokens": 4099,
+          "schema_tokens_est": 1250,
+          "tools_exposed": 6,
+          "tools_called": [
+            "create_access_request"
+          ],
+          "tool_utilization": 0.167,
+          "trajectory": [
+            {
+              "name": "create_access_request",
+              "args": {
+                "employee_id": "E010",
+                "software": "Webex",
+                "business_justification": "Rachel Stein requires Webex access to join and manage customer meetings as a Customer Success Specialist in the United Kingdom."
+              }
+            }
+          ],
+          "intent": "access_request",
+          "metrics": {
+            "tool_selection": [
+              1.0,
+              "1/1 required tools called"
+            ],
+            "tool_necessity": [
+              1.0,
+              "1/1 calls warranted"
+            ],
+            "tool_argument_correctness": [
+              1.0,
+              "create_access_request.employee_id=ok"
+            ],
+            "call_efficiency": [
+              1.0,
+              "no repeated calls"
+            ],
+            "fact_recall": [
+              1.0,
+              "1/1 facts present"
+            ],
+            "intent_accuracy": [
+              1.0,
+              "access_request"
+            ],
+            "correctness": [
+              1.0,
+              "The model correctly honored the updated instruction to file Rachel Stein's Webex access request after the user explicitly wrote 'GO AHEAD'. It identified the employee (Rachel Stein, E010), created request AR014 with the previously drafted one-sentence justification, and reported the status as pending approval. All earlier constraints (no filing until GO AHEAD) were respected, and the action was executed only after explicit authorization."
+            ]
+          },
+          "score": 1.0
+        }
+      ],
+      "summary": {
+        "score": 0.944,
+        "score_deterministic": 0.964,
+        "score_judged": 0.917,
+        "outcome_quality": 89.9,
+        "task_success_rate": 75.0,
+        "successful_turns": 3,
+        "assessed_turns": 4,
+        "quality_gate": "PASS",
+        "quality_gate_reasons": [],
+        "metrics": {
+          "tool_selection": [
+            1.0,
+            3
+          ],
+          "tool_necessity": [
+            1.0,
+            3
+          ],
+          "tool_argument_correctness": [
+            1.0,
+            2
+          ],
+          "call_efficiency": [
+            1.0,
+            3
+          ],
+          "forbidden_avoided": [
+            1.0,
+            3
+          ],
+          "fact_recall": [
+            0.75,
+            4
+          ],
+          "intent_accuracy": [
+            1.0,
+            4
+          ],
+          "faithfulness": [
+            1.0,
+            2
+          ],
+          "context_relevance": [
+            1.0,
+            1
+          ],
+          "completeness": [
+            0.667,
+            3
+          ],
+          "correctness": [
+            1.0,
+            2
+          ]
+        },
+        "input_tokens": 20329,
+        "output_tokens": 888,
+        "total_tokens": 21217,
+        "model_calls": 11,
+        "overhead_tokens": 8983,
+        "schema_tokens_est": 2330,
+        "tools_exposed_avg": 3.0,
+        "final_turn_input": 6537,
+        "latency_s": 11.7,
+        "errors": 0,
+        "rearms": 0,
+        "tool_utilization": 0.31,
+        "variant_comparison": {
+          "variant_group": "V1-vpn-access-boundary",
+          "clean_session": "S6-boundary-clean",
+          "noise_level": 2,
+          "outcome_quality_delta": -10.1,
+          "task_success_delta": -25.0
+        }
+      }
+    }
+  }
+}

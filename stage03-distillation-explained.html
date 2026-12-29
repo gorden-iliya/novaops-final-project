@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>03-history-distillation explained</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff; --panel: #f3f6f7; --text: #1b2529; --muted: #56666d;
+  --line: #d6dfe2; --accent: #0b6e75; --accent-soft: #dff0f1;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12191c; --panel: #1a2428; --text: #e3eaec; --muted: #9badb3;
+    --line: #2f3d42; --accent: #6cc5cb; --accent-soft: #17393c;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 1rem; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.6 "Segoe UI", system-ui, sans-serif;
+}
+main { max-width: 860px; margin: 0 auto; padding: 48px 20px 72px; }
+h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 12px; text-wrap: balance; }
+h2 { font-size: 1.35rem; line-height: 1.3; margin: 0 0 4px; }
+h3 { font-size: 1rem; margin: 24px 0 6px; }
+p { margin: 0 0 12px; max-width: 70ch; }
+ul { margin: 0 0 12px; padding-left: 1.25rem; max-width: 70ch; }
+li { margin-bottom: 6px; }
+a { color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+code, pre { font-family: "Cascadia Code", Consolas, monospace; }
+code { font-size: .88em; background: var(--panel); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre {
+  margin: 12px 0; padding: 16px; background: var(--panel); border-radius: 8px;
+  font-size: .82rem; line-height: 1.45; overflow-x: auto;
+}
+nav { margin: 24px 0 0; display: flex; flex-wrap: wrap; gap: 6px 20px; }
+section { margin-top: 44px; padding-top: 32px; border-top: 1px solid var(--line); }
+.lead { font-size: 1.1rem; }
+.sub { color: var(--muted); }
+.table { overflow-x: auto; margin: 12px 0; }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+th, td { text-align: left; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+thead th { color: var(--muted); font-weight: 600; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.best { font-weight: 700; color: var(--accent); }
+.note { background: var(--accent-soft); padding: 14px 16px; border-radius: 8px; margin: 16px 0; }
+.note p:last-child { margin: 0; }
+@media print { section { break-inside: avoid; } nav { display: none; } }
+.dropped td { color: var(--muted); }
+.dropped .what { text-decoration: line-through; }
+.keep { font-weight: 700; color: var(--accent); }
+td:first-child code { white-space: nowrap; }
+</style></head><body><main>
+<header><h1>03-history-distillation explained</h1>
+<p class="lead">Stage 3 keeps the planner and tool selection, and adds one idea: <strong>once the conversation gets long, condense the older part into structured memory</strong>.</p>
+<p>Think of a shift handover. The next nurse doesn’t reread every note since admission. They read a one-page handover sheet, plus whatever happened since it was written. The full notes are still on file.</p>
+<nav aria-label="Sections"><a href="#why">Why</a><a href="#flow">Flow</a><a href="#state">State</a><a href="#memory">Memory</a><a href="#when">When</a><a href="#distil">Distilling</a><a href="#safe">Safety check</a><a href="#planner">Planner input</a><a href="#example">Example</a><a href="#results">Results</a><a href="#limits">Limits</a></nav></header>
+<section id="why"><h2>The problem it solves</h2>
+<p>Stages 1 and 2 keep the answer model’s history short, but their planner rereads the <em>whole</em> conversation every turn. Its input therefore keeps growing. Stage 3 gives the planner a summary of the older part instead.</p></section>
+<section id="flow"><h2>How a turn flows</h2>
+<pre>START ── enough new messages? ── yes → distil ─┐
+                  │                            ▼
+                  └────────── no ───────────→ plan → select → model ⇄ tools
+                                                               ↑ └──→ END
+                                                               │ └──→ rearm ─┐
+                                                               └─────────────┘</pre>
+<p>Only <code>distil</code> and the check before it are new. The rest works as in Stage 2, and <code>stage03_policy.py</code> imports the unchanged policy functions from Stage 2 instead of copying them.</p>
+<p class="sub">Comments and docstrings are left out of the code below to keep it short.</p></section><section id="state"><h2>What is new in the state</h2><p class="sub"><code>graph.py</code>, line 49</p><pre>class AgentState(TypedDict):
+    messages: Annotated[list, add_messages]  # Stage 0: complete conversation
+    plan: dict                              # Stage 1: current context plan
+    loadout: list[str]                      # Stage 2: tools visible this turn
+    rearmed: bool                           # Stage 2: fallback already used?
+    memory: dict                            # Stage 3: durable structured memory
+    distilled_upto: int                     # Stage 3: memory/history boundary</pre><ul>
+<li><strong><code>memory</code></strong>: the condensed version of older history.</li>
+<li><strong><code>distilled_upto</code></strong>: a bookmark. Messages before this position are covered by memory; messages after it are “fresh”.</li></ul></section><section id="memory"><h2>ConversationMemory: the handover sheet</h2><p class="sub"><code>stage03_policy.py</code>, line 54</p><p>Memory has five named fields rather than one paragraph of summary:</p><div class="table"><table><thead><tr><th>Field</th><th>What it holds</th></tr></thead><tbody><tr><td><code>current_intent</code></td><td>What the session is about now</td></tr><tr><td><code>important_facts</code></td><td>IDs, names, dates and numbers that later turns may need</td></tr><tr><td><code>active_constraints</code></td><td>Rules the user set that still apply</td></tr><tr><td><code>decisions</code></td><td>Conclusions reached, actions taken and topics closed</td></tr><tr><td><code>unresolved_items</code></td><td>Open questions and outstanding work</td></tr></tbody></table></div><p>Free text tends to blur details: “don’t file anything until I say so” can become “the user discussed filing”. Separate fields give each kind of information a specific place, and let code check it.</p></section><section id="when"><h2>needs_distillation: when it runs</h2><p class="sub"><code>stage03_policy.py</code>, line 112</p><pre>def needs_distillation(state: dict) -&gt; bool:
+    fresh = state[&quot;messages&quot;][state.get(&quot;distilled_upto&quot;, 0):]
+    return (
+        len(fresh) &gt;= DISTIL_AFTER_MESSAGES
+        or estimate_tokens(render_transcript(fresh)) &gt;= DISTIL_AFTER_TOKENS
+    )</pre><p>It runs when the fresh messages reach <strong>12 messages</strong> or about <strong>2,500 estimated tokens</strong>, whichever comes first. Short conversations never pay for it.</p></section><section id="distil"><h2>distiller_messages and distil: updating the memory</h2><p class="sub"><code>stage03_policy.py</code>, line 150; <code>graph.py</code>, line 100</p><p>The distiller is another model call. It receives the old memory plus the fresh messages, and returns an updated memory. It doesn’t reread everything from the start.</p><pre>def distiller_messages(state: dict) -&gt; list:
+    covered = state.get(&quot;distilled_upto&quot;, 0)
+    fresh = state[&quot;messages&quot;][covered:]
+    prompt = (
+        f&quot;Memory so far:\n{render_memory(state.get(&#x27;memory&#x27;) or {})}\n\n&quot;
+        f&quot;Conversation since then:\n{render_transcript(fresh)}&quot;
+    )
+    return [SystemMessage(DISTIL_PROMPT), HumanMessage(prompt)]</pre><p>The <code>distil</code> node makes the call, checks the result, and then saves it and moves the bookmark:</p><pre>async def distil(state: AgentState) -&gt; dict:
+    covered = state.get(&quot;distilled_upto&quot;, 0)
+    fresh = state[&quot;messages&quot;][covered:]
+    tracing.trace(&quot;distil&quot;, f&quot;{len(fresh)} messages since the boundary → distilling&quot;)
+    result = await invoke_structured(
+        distiller, distiller_messages(state),
+        node=&quot;distil&quot;, kind=&quot;distil&quot;, meter=METER, state=state,
+    )
+    updated = result[&quot;parsed&quot;]
+
+    if updated is None or not memory_is_safe(state.get(&quot;memory&quot;) or {}, updated):
+        METER.note(&quot;distil&quot;, &quot;REJECTED&quot;)
+        tracing.trace(&quot;distil&quot;, &quot;REJECTED — memory and raw history both kept&quot;)
+        return tracing.update(&quot;distil&quot;, state, {})
+
+    METER.note(&quot;distil&quot;, f&quot;ok/{len(fresh)}msg&quot;)
+    return tracing.update(&quot;distil&quot;, state, {
+        &quot;memory&quot;: updated.model_dump(),
+        &quot;distilled_upto&quot;: len(state[&quot;messages&quot;]),
+    })</pre><p><strong>No message is deleted.</strong> Distillation changes what is <em>sent</em> to the planner, not what is stored. If the result is rejected, the old memory and bookmark stay, so the turn just costs more.</p></section><section id="safe"><h2>memory_is_safe: can the result be trusted?</h2><p class="sub"><code>stage03_policy.py</code>, line 123</p><pre>def memory_is_safe(old: dict, new: ConversationMemory) -&gt; bool:
+    if not (new.important_facts or new.decisions or new.unresolved_items):
+        return False
+    return len(new.active_constraints) &gt;= len(old.get(&quot;active_constraints&quot;, []))</pre><p>The new memory is rejected if:</p><ul>
+<li>it has no facts, decisions or unresolved items, or</li>
+<li>it has fewer active constraints than before.</li></ul>
+<p>The second rule guards against silently losing something like “don’t file until I say so”. It has a side effect: if the user really does withdraw a constraint, the count drops and that update is rejected too.</p></section><section id="planner"><h2>planner_messages: where the saving happens</h2><p class="sub"><code>stage03_policy.py</code>, line 163</p><pre>def planner_messages(state: dict) -&gt; list:
+    covered = state.get(&quot;distilled_upto&quot;, 0)
+    fresh = state[&quot;messages&quot;][covered:-1]
+    prompt = (
+        f&quot;Session memory:\n{render_memory(state.get(&#x27;memory&#x27;) or {})}\n\n&quot;
+        f&quot;Conversation since then:\n{render_transcript(fresh) or &#x27;(nothing new)&#x27;}\n\n&quot;
+        f&quot;User&#x27;s newest message:\n{message_text(state[&#x27;messages&#x27;][-1])}&quot;
+    )
+    return [SystemMessage(PLANNER_PROMPT), HumanMessage(prompt)]</pre><p>The planner now reads three things: the memory, the messages since the bookmark, and the newest message. The older raw messages are left out.</p>
+<p>The answer model never receives the memory directly. A remembered fact reaches it only if the planner copies it into the turn plan:</p>
+<pre>old messages → distiller → memory → planner → TurnPlan → answer model</pre></section><section id="example"><h2>Example: the captured S2 session</h2><p>Planner input per turn, in estimated tokens, from <code>TRACES.md</code>:</p><div class="table"><table><thead><tr><th class="num">Turn</th><th class="num">Stage 1</th><th class="num">Stage 3</th><th>Distilled this turn?</th></tr></thead><tbody><tr><td class="num">1</td><td class="num">62</td><td class="num">71</td><td></td></tr><tr><td class="num">2</td><td class="num">256</td><td class="num">223</td><td></td></tr><tr><td class="num">3</td><td class="num">493</td><td class="num">429</td><td></td></tr><tr><td class="num">4</td><td class="num">835</td><td class="num">342</td><td><span class="keep">Yes</span></td></tr><tr><td class="num">5</td><td class="num">978</td><td class="num">387</td><td></td></tr><tr><td class="num">6</td><td class="num">1,142</td><td class="num">548</td><td></td></tr><tr><td class="num">7</td><td class="num">1,314</td><td class="num">358</td><td><span class="keep">Yes</span></td></tr><tr><td class="num">8</td><td class="num">1,347</td><td class="num">367</td><td></td></tr><tr><td class="num">9</td><td class="num">1,497</td><td class="num">528</td><td></td></tr><tr><td class="num">10</td><td class="num">1,555</td><td class="num">594</td><td></td></tr><tr><td class="num">11</td><td class="num">1,863</td><td class="num">383</td><td><span class="keep">Yes</span></td></tr><tr><td class="num">12</td><td class="num">2,066</td><td class="num">442</td><td></td></tr></tbody></table></div><p>Stage 1 climbs throughout. Stage 3 rises, then drops each time distillation runs. The distiller call itself is extra: its input was about 622, 701 and 731 estimated tokens on those three turns.</p>
+<h3>Part of the memory after turn 4’s distillation</h3>
+<pre>current_intent       Rachel Stein's Webex login ticket status
+important_facts      Maya Cohen start date: 2026-08-01
+                     Maya Cohen employee ID: E001
+                     … 9 more
+active_constraints   Q3 SaaS freeze applies to anything this costs us
+unresolved_items     Check status of Rachel Stein's Webex login ticket</pre>
+<p>The rule from turn 1 survived. But <code>current_intent</code> recorded a brief side question, not the session’s main subject, which was Maya’s onboarding.</p>
+<h3>Where it went wrong: turn 11</h3>
+<p>The user asked what was still open on Maya’s checklist. A fresh lookup was expected, but the planner decided no tools were needed, so the answer relied on what was already in context. The turn scored 0.60.</p>
+<p>The planner prompt warns that checklists in memory are only a snapshot and that questions about the current state need a lookup. The model didn’t follow that here.</p></section><section id="results"><h2>Results</h2><p>Medians of three repetitions, from <code>RESULTS.md</code>:</p><div class="table"><table><thead><tr><th>Measure</th><th>Baseline</th><th>Stage 2</th><th>Stage 3</th></tr></thead><tbody><tr><td>Workflow tokens</td><td>300,851</td><td><strong>259,727</strong></td><td>264,815</td></tr><tr><td>Input on the last turn of the 12-turn session</td><td>5,420</td><td>3,992</td><td><strong>2,867</strong></td></tr><tr><td>Quality (0–100)</td><td>88.3</td><td>87.3</td><td><strong>88.8</strong></td></tr><tr><td>Task success</td><td><strong>70.8%</strong></td><td>68.8%</td><td>66.7%</td></tr><tr><td>Completeness</td><td><strong>0.85</strong></td><td>0.79</td><td>0.75</td></tr><tr><td>Hard gate passed</td><td><strong>3/3</strong></td><td>1/3</td><td><strong>3/3</strong></td></tr></tbody></table></div><ul>
+<li><strong>It pays off in long sessions.</strong> Across the whole test suite, total tokens were similar to Stage 2.</li>
+<li><strong>Answers were less complete.</strong> Condensing history can drop a detail that a later answer needed. Part of the gap may be scoring error: on turn 11 of S2, the judge wrongly marked a complete answer as incomplete in all three runs.</li>
+<li><strong>It was the only engineered stage that saved tokens and passed every gate.</strong></li></ul>
+<p class="sub">Three repetitions show variation but don’t give strong statistical confidence.</p></section>
+<section id="limits"><h2>Limits to know about</h2><ul>
+<li><strong>Each step can lose detail.</strong> A fact must survive both the distiller and the planner to reach the answer model.</li>
+<li><strong>Memory can go stale.</strong> Checklists, seat counts and tickets may have changed since they were saved.</li>
+<li><strong>The safety check only counts constraints.</strong> A constraint that was reworded incorrectly, or swapped for another, would pass.</li>
+<li><strong>Storage still grows.</strong> Raw messages are kept, so distillation limits what is sent, not what is saved.</li>
+<li><strong>Stage 2’s write-tool gap is inherited.</strong> The intent <code>other</code> still offers every tool, including <code>create_access_request</code>, without confirmation.</li>
+<li><strong>The folder’s README is out of step.</strong> It mentions “optional destructive pruning” in <code>distil</code>, but the current code doesn’t prune anything.</li></ul></section>
+</main></body></html>
