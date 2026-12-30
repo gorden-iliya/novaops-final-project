@@ -456,8 +456,8 @@ interface, so an OpenSearch version could be added later without changing the gr
 | 1. Access rule | Decides who may see what | `maya/policy.py` |
 | 2. Metadata | Splits documents into labelled chunks | `maya/documents.py` |
 | 3. Storage | Saves the chunks and embeddings in Postgres | `db/init.sql`, `maya/database.py`, `maya/ingest.py` |
-| 4. Retriever | Filtered search, then rerank, with citations | `maya/retrieval.py` |
-| 5. Refined search | One more search if required evidence is missing | with the graph |
+| 4. Retriever | Filtered search, then rerank, with citations | `maya/reranker.py`, `maya/postgres_retriever.py` |
+| 5. Refined search | One more search if required evidence is missing | `maya/evidence.py` |
 
 ### Step 1: access rule
 
@@ -1018,6 +1018,209 @@ python -m unittest discover -s tests -t . -v
 | Does a seat need Finance approval? | Q3 freeze memo, SaaS procurement policy, cleanup memo |
 
 The last question is S2's turn 9, where the Lesson 10 agent never looked up the memo.
+
+### Step 5: one refined search
+
+`gather_evidence` wraps the retriever:
+
+1. Search once with the user's question.
+2. Compare the results with the plan's `required_evidence` (a list of file names).
+3. If nothing is missing, stop.
+4. Otherwise search **one more time**, only for the missing documents. For example,
+   `equipment_policy.md` becomes the query "equipment policy".
+5. Join both results without duplicates, and list whatever is still missing.
+
+There is no loop, so a third search is impossible. Both searches use the same caller and
+employee, so the second one can't get around the access rules. A denied caller is stopped
+before the first search.
+
+`missing` matters in Milestone 3: Maya marks those items `unresolved` instead of guessing.
+
+**`maya/evidence.py`**
+
+```python
+"""Collect the evidence a turn needs, with at most one refined search."""
+from pathlib import PurePosixPath
+
+from pydantic import BaseModel
+
+from maya.retrieval import EvidenceRetriever
+from maya.schemas import CallerContext, ContextPlan, Evidence
+
+
+class EvidenceSet(BaseModel):
+    evidence: list[Evidence]
+    missing: list[str]    # required documents that were not found
+    refined: bool         # True if the second search ran
+
+
+def find_missing(required: list[str], evidence: list[Evidence]) -> list[str]:
+    """Required file names that no retrieved chunk came from."""
+    found = {PurePosixPath(e.citation.source_path).name for e in evidence}
+    return [name for name in required if name not in found]
+
+
+def refine_query(missing: list[str]) -> str:
+    """onboarding_policy.md -> onboarding policy"""
+    return ", ".join(PurePosixPath(name).stem.replace("_", " ") for name in missing)
+
+
+async def gather_evidence(
+    retriever: EvidenceRetriever,
+    query: str,
+    *,
+    plan: ContextPlan,
+    caller: CallerContext,
+    limit: int = 8,
+) -> EvidenceSet:
+    async def search(text: str) -> list[Evidence]:
+        return await retriever.retrieve(
+            text, caller=caller, subject_employee_id=plan.subject_employee_id, limit=limit
+        )
+
+    evidence = await search(query)
+    missing = find_missing(plan.required_evidence, evidence)
+    if not missing:
+        return EvidenceSet(evidence=evidence, missing=[], refined=False)
+
+    # One refined search only. There is no loop, so a third search is impossible.
+    seen = {e.citation.chunk_id for e in evidence}
+    for extra in await search(refine_query(missing)):
+        if extra.citation.chunk_id not in seen:
+            seen.add(extra.citation.chunk_id)
+            evidence.append(extra)
+
+    return EvidenceSet(
+        evidence=evidence,
+        missing=find_missing(plan.required_evidence, evidence),
+        refined=True,
+    )
+```
+
+**`tests/test_maya_evidence.py`**
+
+```python
+import unittest
+
+from maya.evidence import gather_evidence, refine_query
+from maya.policy import AccessDenied, authorize
+from maya.schemas import CallerContext, ContextPlan, Evidence, EvidenceCitation
+
+SARA_HR = CallerContext(employee_id="E004", user_group="UG_HR")
+DANIEL = CallerContext(employee_id="E002", user_group="UG_REGULAR")
+
+
+def chunk(name, number=0):
+    return Evidence(
+        text=name,
+        citation=EvidenceCitation(source_path=f"policies/{name}", chunk_id=f"{name}#{number}"),
+    )
+
+
+def plan(*required):
+    return ContextPlan(
+        current_intent="onboarding_status",
+        subject_employee_id="E001",
+        required_evidence=list(required),
+        needs_operational_reads=False,
+    )
+
+
+class FakeRetriever:
+    """Returns the prepared answers in order and records every search."""
+
+    def __init__(self, *answers):
+        self.answers = list(answers)
+        self.queries = []
+        self.scopes = []
+
+    async def retrieve(self, query, *, caller, subject_employee_id=None, limit=5):
+        authorize(caller, subject_employee_id)
+        self.queries.append(query)
+        self.scopes.append((caller, subject_employee_id))
+        return list(self.answers.pop(0))
+
+
+class GatherEvidenceTest(unittest.IsolatedAsyncioTestCase):
+    async def test_one_search_when_nothing_is_missing(self):
+        retriever = FakeRetriever([chunk("onboarding_policy.md")])
+        result = await gather_evidence(
+            retriever, "q", plan=plan("onboarding_policy.md"), caller=SARA_HR
+        )
+        self.assertEqual(retriever.queries, ["q"])
+        self.assertFalse(result.refined)
+
+    async def test_no_required_evidence_means_no_second_search(self):
+        retriever = FakeRetriever([])
+        result = await gather_evidence(retriever, "q", plan=plan(), caller=SARA_HR)
+        self.assertEqual(retriever.queries, ["q"])
+        self.assertEqual(result.missing, [])
+
+    async def test_second_search_asks_only_for_what_is_missing(self):
+        first, second = chunk("onboarding_policy.md"), chunk("equipment_policy.md")
+        retriever = FakeRetriever([first], [first, second])
+        result = await gather_evidence(
+            retriever, "q",
+            plan=plan("onboarding_policy.md", "equipment_policy.md"), caller=SARA_HR,
+        )
+        self.assertEqual(retriever.queries, ["q", "equipment policy"])
+        self.assertEqual(result.evidence, [first, second])    # no duplicates
+        self.assertEqual(result.missing, [])
+        self.assertTrue(result.refined)
+
+    async def test_never_a_third_search(self):
+        retriever = FakeRetriever([], [], [chunk("equipment_policy.md")])
+        result = await gather_evidence(
+            retriever, "q", plan=plan("equipment_policy.md"), caller=SARA_HR
+        )
+        self.assertEqual(len(retriever.queries), 2)
+        self.assertEqual(result.missing, ["equipment_policy.md"])
+
+    async def test_both_searches_use_the_same_caller_and_employee(self):
+        retriever = FakeRetriever([], [])
+        await gather_evidence(
+            retriever, "q", plan=plan("equipment_policy.md"), caller=SARA_HR
+        )
+        self.assertEqual(retriever.scopes, [(SARA_HR, "E001")] * 2)
+
+    async def test_denied_caller_gets_no_search_and_no_hint(self):
+        retriever = FakeRetriever([chunk("maya_cohen_offer_letter.md")])
+        with self.assertRaises(AccessDenied) as denied:
+            await gather_evidence(
+                retriever, "Maya's role?",
+                plan=plan("maya_cohen_offer_letter.md"), caller=DANIEL,
+            )
+        self.assertEqual(retriever.queries, [])
+        self.assertNotIn("offer", str(denied.exception))
+
+    def test_refined_query_uses_readable_names(self):
+        self.assertEqual(
+            refine_query(["onboarding_policy.md", "equipment_policy.md"]),
+            "onboarding policy, equipment policy",
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()
+```
+
+**Run the tests.** Expect 32 to pass (25 plus 7 new):
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -t . -v
+```
+
+**Results with Sara's checklist request** (two runs per limit, 2026-12-30), looking for the
+README's 8 required Maya documents:
+
+| Chunks per search | Required documents found |
+|---|---|
+| 5 | 6 of 8 (missed the Webex and laptop articles) |
+| 8 | 8 of 8 |
+
+That is why the default limit here is 8. The README's ninth source, proof of the Webex seat
+limit, will come from the subscription tool in Milestone 3, because the dataset has no
+contracts folder yet.
 
 ### Why `psycopg2` was missing after `pip install`
 
