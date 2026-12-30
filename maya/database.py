@@ -28,3 +28,4 @@ def embed_text(text: str) -> list[float]:
 
 def to_pgvector(vector: list[float]) -> str:
     return json.dumps(vector) # pgvector reads text like "[0.1, 0.2]"
+
