@@ -56,6 +56,19 @@ One model call describes the message. **Plain code makes the decisions that matt
 - **The model can't invent file names.** It picks from a fixed list of topics.
 - **If the plan is unreadable**, every read tool is allowed, but no employee is assumed.
 
+### Where the employee ID comes from
+
+The planner doesn't keep its own list of employees, because records change. It receives a
+lookup function, `find_employees`, and asks the live records on every turn. In step 2 the
+graph connects it to the existing `get_employee` tool.
+
+An earlier version read `seed.sql` once and cached it. That file is only the starting data,
+so a new employee would not have been found.
+
+**Similar limit:** `SUBJECTS` in `maya/documents.py` is still a hand-written list of which
+employment document belongs to whom. A new employee's documents must be added there and
+ingested again.
+
 ### Why four kinds of turn
 
 The first version asked the model for true/false: "is a lookup needed?" It wrongly skipped
@@ -85,8 +98,7 @@ Add one line to `ContextPlan`, above `active_constraints`:
 The model describes the turn. Plain code decides the employee ID and the documents.
 """
 import os
-import re
-from functools import cache
+from collections.abc import Awaitable, Callable
 from typing import Literal
 
 from langchain_aws import ChatBedrockConverse
@@ -94,10 +106,13 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel, Field
 
 from maya.database import REGION
-from maya.documents import DATA_DIR, SUBJECTS
+from maya.documents import SUBJECTS
 from maya.schemas import ContextPlan, Intent
 
 MODEL_ID = os.environ.get("BEDROCK_MODEL_ID", "us.amazon.nova-2-lite-v1:0")
+
+# name -> matching employee records; the graph passes in the real get_employee lookup
+FindEmployees = Callable[[str], Awaitable[list[dict]]]
 
 TurnKind = Literal["status_check", "recall", "action", "question"]
 
@@ -178,22 +193,16 @@ class TurnPlan(BaseModel):
     evidence_topics: list[Topic] = Field(default_factory=list)
 
 
-@cache
-def load_employees() -> dict[str, str]:
-    """{"maya cohen": "E001", ...} from the NovaOps employee records."""
-    sql = (DATA_DIR / "database" / "seed.sql").read_text(encoding="utf-8")
-    rows = re.findall(r"INTO employees .*? VALUES \('(E\d+)', '([^']+)'", sql)
-    return {name.lower(): employee_id for employee_id, name in rows}
-
-
-def resolve_employee(name: str) -> str | None:
+async def resolve_employee(name: str, find_employees: FindEmployees) -> str | None:
     """Exact full name, or a first name only one employee has. Never a guess."""
     wanted = name.strip().lower()
-    employees = load_employees()
-    if wanted in employees:
-        return employees[wanted]
-    matches = [id_ for full, id_ in employees.items() if full.split()[0] == wanted]
-    return matches[0] if len(matches) == 1 else None
+    if not wanted:
+        return None
+    people = await find_employees(wanted)    # asks the live records every time
+    exact = [p for p in people if p["full_name"].lower() == wanted]
+    first = [p for p in people if p["full_name"].lower().split()[0] == wanted]
+    matches = exact or first
+    return matches[0]["employee_id"] if len(matches) == 1 else None
 
 
 def required_documents(topics: list[str], employee_id: str | None) -> list[str]:
@@ -208,8 +217,7 @@ def required_documents(topics: list[str], employee_id: str | None) -> list[str]:
     return list(dict.fromkeys(names))    # no duplicates, same order
 
 
-def to_context_plan(turn: TurnPlan) -> ContextPlan:
-    employee_id = resolve_employee(turn.subject_name)
+def to_context_plan(turn: TurnPlan, employee_id: str | None) -> ContextPlan:
     needs_lookup = turn.turn_kind != "recall"
     # A recall turn needs no documents, whatever the model listed.
     topics = turn.evidence_topics if needs_lookup else []
@@ -229,7 +237,12 @@ def build_planner():
 
 
 async def plan_turn(
-    planner, message: str, *, conversation: str = "", memory: str = ""
+    planner,
+    message: str,
+    *,
+    find_employees: FindEmployees,
+    conversation: str = "",
+    memory: str = "",
 ) -> ContextPlan:
     prompt = (
         f"Session memory:\n{memory or '(none)'}\n\n"
@@ -241,12 +254,13 @@ async def plan_turn(
     if turn is None:
         # Unreadable plan: allow every read tool, but assume nothing about the employee.
         turn = TurnPlan(current_intent="other", turn_kind="question")
-    return to_context_plan(turn)
+    employee_id = await resolve_employee(turn.subject_name, find_employees)
+    return to_context_plan(turn, employee_id)
 ```
 
 ### Create `tests/test_maya_planner.py`
 
-These tests use a fake planner, so they make no model calls.
+These tests use a fake planner and fake employee records, so they make no model calls.
 
 ```python
 import unittest
@@ -271,17 +285,44 @@ class FakePlanner:
         return {"parsed": self.turn, "raw": None}
 
 
-class EmployeeTest(unittest.TestCase):
-    def test_full_name_is_resolved(self):
-        self.assertEqual(resolve_employee("Maya Cohen"), "E001")
+class FakeEmployees:
+    """Stands in for the live employee records."""
 
-    def test_shared_first_name_is_not_guessed(self):
-        # Maya Cohen and Maya Rosen both work here.
-        self.assertIsNone(resolve_employee("Maya"))
+    def __init__(self):
+        self.people = [
+            {"employee_id": "E001", "full_name": "Maya Cohen"},
+            {"employee_id": "E020", "full_name": "Maya Rosen"},
+            {"employee_id": "E019", "full_name": "Ben Walker"},
+        ]
 
-    def test_unknown_or_empty_name_is_none(self):
-        self.assertIsNone(resolve_employee("Nobody Here"))
-        self.assertIsNone(resolve_employee(""))
+    async def find(self, name):
+        return [p for p in self.people if name.lower() in p["full_name"].lower()]
+
+
+class EmployeeTest(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.records = FakeEmployees()
+
+    async def resolve(self, name):
+        return await resolve_employee(name, self.records.find)
+
+    async def test_full_name_is_resolved(self):
+        self.assertEqual(await self.resolve("Maya Cohen"), "E001")
+
+    async def test_unique_first_name_is_resolved(self):
+        self.assertEqual(await self.resolve("Ben"), "E019")
+
+    async def test_shared_first_name_is_not_guessed(self):
+        self.assertIsNone(await self.resolve("Maya"))
+
+    async def test_unknown_or_empty_name_is_none(self):
+        self.assertIsNone(await self.resolve("Nobody Here"))
+        self.assertIsNone(await self.resolve(""))
+
+    async def test_new_employee_is_found_without_a_restart(self):
+        self.assertIsNone(await self.resolve("Dana Levy"))
+        self.records.people.append({"employee_id": "E021", "full_name": "Dana Levy"})
+        self.assertEqual(await self.resolve("Dana Levy"), "E021")
 
 
 class PlanTest(unittest.IsolatedAsyncioTestCase):
@@ -313,19 +354,24 @@ class PlanTest(unittest.IsolatedAsyncioTestCase):
         plan = to_context_plan(TurnPlan(
             current_intent="onboarding_status", subject_name="Maya Cohen",
             turn_kind="recall", evidence_topics=["onboarding"],
-        ))
+        ), "E001")
         self.assertEqual(plan.required_evidence, [])
         self.assertEqual(select_tools(plan), frozenset())
 
     async def test_unreadable_plan_falls_back_to_reads_only(self):
-        plan = await plan_turn(FakePlanner(None), "hello")
+        plan = await plan_turn(
+            FakePlanner(None), "hello", find_employees=FakeEmployees().find
+        )
         self.assertEqual(plan.current_intent, "other")
         self.assertIsNone(plan.subject_employee_id)
         self.assertNotIn("create_access_request", select_tools(plan))
 
     async def test_memory_and_conversation_reach_the_planner(self):
         planner = FakePlanner(TurnPlan(current_intent="other", turn_kind="recall"))
-        await plan_turn(planner, "newest", conversation="earlier", memory="Q3 freeze")
+        await plan_turn(
+            planner, "newest", find_employees=FakeEmployees().find,
+            conversation="earlier", memory="Q3 freeze",
+        )
         for text in ("newest", "earlier", "Q3 freeze"):
             self.assertIn(text, planner.prompt)
 
@@ -336,7 +382,7 @@ if __name__ == "__main__":
 
 ### Run the tests
 
-Expect 42 to pass (32 plus 10 new):
+Expect 44 to pass (32 plus 12 new):
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -t . -v
@@ -350,6 +396,12 @@ Expect 42 to pass (32 plus 10 new):
 - **Full checklist request:** all 8 required Maya documents were listed, plus her equipment
   form.
 - **Seven differently worded questions:** the lookup decision was correct on all 7.
+
+- **New employee:** with the real `get_employee` function, someone inserted while the program
+  was running was found without a restart.
+
+The model results are from before the employee lookup changed. The prompt and `TurnPlan`
+are the same, so the model part is unaffected.
 
 **Known limit:** topics cover only onboarding documents. A question about the remote work
 policy was matched to `onboarding_policy.md`. The first search can still find the right

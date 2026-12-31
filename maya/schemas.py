@@ -17,6 +17,7 @@ class CallerContext(BaseModel):
 class ContextPlan(BaseModel):
     current_intent: Intent
     subject_employee_id: str | None = None
+    relevant_facts: list[str] = Field(default_factory=list)
     active_constraints: list[str] = Field(default_factory=list)
     required_evidence: list[str] = Field(default_factory=list)
     needs_operational_reads: bool
