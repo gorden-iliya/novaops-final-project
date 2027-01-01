@@ -1,10 +1,14 @@
 import unittest
 from maya.documents import load_chunks
+from maya.schemas import CallerContext
 from maya.planner import (
     TOPIC_DOCUMENTS, TurnPlan, plan_turn, required_documents,
     resolve_employee, to_context_plan
 )
 from maya.policy import select_tools
+
+SARA_HR = CallerContext(employee_id="E004", user_group="UG_HR")
+RACHEL = CallerContext(employee_id="E010", user_group="UG_REGULAR")
 
 class FakePlanner:
     """Returns a prepared plan instead of calling the model."""
@@ -58,6 +62,7 @@ class PlanTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(set(TurnPlan.model_fields), {
             "current_intent", "subject_name", "relevant_facts",
             "active_constraints", "turn_kind", "evidence_topics",
+            "subject_is_caller"
         })
     def test_every_required_document_exists(self):
         known = {chunk.source_path.split("/")[-1] for chunk in load_chunks()}
@@ -87,7 +92,7 @@ class PlanTest(unittest.IsolatedAsyncioTestCase):
 
     async def test_unreadable_plan_falls_back_to_reads_only(self):
         plan = await plan_turn(
-            FakePlanner(None), "hello", find_employees=FakeEmployees().find
+            FakePlanner(None), "hello",  caller=SARA_HR, find_employees=FakeEmployees().find
         )
         self.assertEqual(plan.current_intent, "other")
         self.assertIsNone(plan.subject_employee_id)
@@ -213,11 +218,39 @@ class PlanTest(unittest.IsolatedAsyncioTestCase):
     async def test_memory_and_conversation_reach_the_planner(self):
         planner = FakePlanner(TurnPlan(current_intent="other", turn_kind="recall"))
         await plan_turn(
-            planner, "newest", find_employees=FakeEmployees().find,
+            planner, "newest", caller=SARA_HR, find_employees=FakeEmployees().find,
             conversation="earlier", memory="Q3 freeze"
         )
         for text in ("newest", "earlier", "Q3 freeze"):
             self.assertIn(text, planner.prompt)
+
+    async def test_my_means_the_caller(self):
+        turn = TurnPlan(
+            current_intent="ticket_status", turn_kind="status_check", subject_is_caller=True
+        )
+        plan = await plan_turn(
+            FakePlanner(turn), "What is the status of my ticket?",
+            caller=RACHEL, find_employees=FakeEmployees().find
+        )
+        self.assertEqual(plan.subject_employee_id, "E010")
+
+    async def test_someone_else_is_never_replaced_by_the_caller(self):
+        turn = TurnPlan(
+            current_intent = "employee_lookup", turn_kind="question", subject_name="Maya"
+        )
+        plan = await plan_turn(
+            FakePlanner(turn), "Who is Maya?",
+            caller=RACHEL, find_employees=FakeEmployees().find
+        )
+        self.assertIsNone(plan.subject_employee_id) # two Mayas, so no guess
+
+    def test_drafting_text_needs_no_documents_and_no_tools(self):
+        plan = to_context_plan(TurnPlan(
+            current_intent="access_request", turn_kind="from_conversation",
+            evidence_topics=["webex"]
+        ), "E010")
+        self.assertEqual(plan.required_evidence, [])
+        self.assertEqual(select_tools(plan), frozenset())
 
 if __name__ == "__main__":
     unittest.main()

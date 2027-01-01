@@ -5,6 +5,10 @@ READ_TOOLS = frozenset({
     "get_employee", "check_software_subscription", "list_onboarding_tasks",
     "check_asset_inventory", "list_employee_tickets"
 })
+# Not offered to the model: these tools don't know who is asking.
+DOCUMENT_TOOLS = frozenset({
+    "list_policies", "get_policy", "search_knowledge_base", "search_hr_documents"
+})
 
 LOADOUTS = {
     "policy_question": frozenset({"list_policies", "get_policy", "search_knowledge_base", "search_hr_documents"}),
@@ -16,7 +20,7 @@ LOADOUTS = {
         "check_software_subscription"
     }),
     "equipment_request": frozenset({
-        "check_asset_inventory", "list_policies", "get_policy", "search_hr_documents"
+        "check_asset_inventory", "list_onboarding_tasks","list_policies", "get_policy", "search_hr_documents"
     }),
     "subscription_review": frozenset({
         "check_software_subscription", "search_hr_documents", "get_policy",
